@@ -147,6 +147,21 @@ describe("parseServerEnv", () => {
     }
   });
 
+  it("allows preliminary knowledge only in development and test", () => {
+    expect(
+      parseServerEnv({ APP_ENV: "development", KNOWLEDGE_ALLOW_PRELIMINARY: "true" })
+        .allowPreliminaryKnowledge,
+    ).toBe(true);
+    expect(parseServerEnv({ APP_ENV: "development" }).allowPreliminaryKnowledge).toBe(false);
+    const problems = problemsOf({
+      ...liveBase,
+      APP_ENV: "staging",
+      APP_MODE: "live",
+      KNOWLEDGE_ALLOW_PRELIMINARY: "true",
+    });
+    expect(problems.join()).toContain("KNOWLEDGE_ALLOW_PRELIMINARY");
+  });
+
   it("public summary exposes no credentials", () => {
     const env = parseServerEnv({ ...liveBase, APP_ENV: "development", APP_MODE: "live" });
     const json = JSON.stringify(publicEnvSummary(env));

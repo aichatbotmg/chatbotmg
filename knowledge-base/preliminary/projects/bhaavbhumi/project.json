@@ -1,0 +1,52 @@
+{
+  "$schema": "../../../schemas/project.schema.json",
+  "schemaVersion": 1,
+  "meta": {
+    "knowledgeTier": "preliminary",
+    "sourceType": "website",
+    "sourceUrls": ["https://mahavirgroupindia.com/project-detail/102"],
+    "sourceDocument": null,
+    "extractedAt": "2026-12-18T15:45:00+05:30",
+    "lastVerifiedAt": null,
+    "verifiedBy": null,
+    "effectiveFrom": null,
+    "expiresAt": null,
+    "version": 1,
+    "publicationStatus": "draft",
+    "approvalStatus": "pending",
+    "approvedBy": null,
+    "notes": null
+  },
+  "project": {
+    "slug": "bhaavbhumi",
+    "officialName": "Bhaavbhumi",
+    "parentSlug": null,
+    "aliases": ["Bhaav Bhumi"],
+    "alternativeSpellings": ["Bhavbhumi", "Bhav Bhumi", "Bhavboomi"],
+    "category": "residential",
+    "propertyTypes": ["villa"],
+    "status": "unknown",
+    "summary": "Villa community in Durg offering 3, 4, 5 and 6 BHK villas.",
+    "location": {
+      "locality": "Pulgaon Chowk",
+      "address": "Opposite Bharti College, Pulgaon Chowk, Durg (C.G.)",
+      "city": "Durg",
+      "district": "Durg",
+      "state": "Chhattisgarh",
+      "latitude": null,
+      "longitude": null
+    },
+    "totalArea": null,
+    "totalUnits": null,
+    "legal": {
+      "reraRegistrationNumber": "PCGRERA230224001734",
+      "reraSourceUrl": null,
+      "reraVerificationStatus": "unverified",
+      "constructionStatus": null,
+      "approvedPossessionInfo": null,
+      "approvals": [],
+      "lastVerifiedAt": null
+    },
+    "verificationStatus": "unverified"
+  }
+}

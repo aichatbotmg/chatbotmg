@@ -1,0 +1,30 @@
+{
+  "$schema": "../../schemas/company-details.schema.json",
+  "schemaVersion": 1,
+  "meta": {
+    "knowledgeTier": "preliminary",
+    "sourceType": "website",
+    "sourceUrls": ["https://mahavirgroupindia.com/", "https://mahavirgroupindia.com/about"],
+    "sourceDocument": null,
+    "extractedAt": "2026-12-18T15:45:00+05:30",
+    "lastVerifiedAt": null,
+    "verifiedBy": null,
+    "effectiveFrom": null,
+    "expiresAt": null,
+    "version": 1,
+    "publicationStatus": "draft",
+    "approvalStatus": "pending",
+    "approvedBy": null,
+    "notes": "Experience is stated inconsistently on the website: '20+ Years' on the About page stats vs '25+ years' in the meta description/footer. Not recorded as a fact until confirmed."
+  },
+  "company": {
+    "displayName": "Mahavir Group",
+    "legalName": null,
+    "summary": "Real estate developer in Chhattisgarh building residential and commercial properties, with projects in Rajnandgaon and Durg.",
+    "foundedYear": 2004,
+    "headquartersAddress": "Suncity, Kanchanbagh, Rajnandgaon (Chhattisgarh) 491441",
+    "state": "Chhattisgarh",
+    "websiteUrl": "https://mahavirgroupindia.com/",
+    "verificationStatus": "unverified"
+  }
+}

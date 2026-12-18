@@ -1,13 +1,13 @@
 # Knowledge file formats
 
-Files live in `knowledge-base/` and are validated by `pnpm kb:validate`
+Files live in `knowledge-base/preliminary/` (website-derived) and `knowledge-base/approved/` (management-approved); see `knowledge-tiers.md`. They and are validated by `pnpm kb:validate`
 (`src/features/knowledge/file-schemas.ts`). JSON files reference generated JSON Schemas
 (`knowledge-base/schemas/`, regenerate with `pnpm kb:schemas`) so editors such as VS Code
 validate while typing.
 
 | File                                                                                                            | Format                         | Purpose                               |
 | --------------------------------------------------------------------------------------------------------------- | ------------------------------ | ------------------------------------- |
-| `company/company-details.json`                                                                                  | JSON                           | Company identity facts                |
+| `<tier>/company/company-details.json`                                                                           | JSON                           | Company identity facts                |
 | `company/contact-information.json`, `sales/sales-contacts.json`                                                 | JSON                           | Verified contact points               |
 | `company/company-faqs.json`, `projects/*/faqs.json`                                                             | JSON                           | Approved FAQ answers (Level 1)        |
 | `company/company-profile.md`, `projects/*/description.md`, `policies.md`, `sales/*.md`, `customer-support/*.md` | Markdown                       | Descriptive knowledge → chunks        |

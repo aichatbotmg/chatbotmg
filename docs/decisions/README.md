@@ -10,3 +10,4 @@
 | 0006 | pgvector without HNSW initially; embedding changes require re-index | Accepted           |
 | 0007 | Site visits are requests, never confirmations                       | Accepted           |
 | 0008 | Toolchain pins: TypeScript 6.0, ESLint 9                            | Accepted (revisit) |
+| 0009 | Preliminary vs approved knowledge tiers                             | Accepted           |

@@ -19,6 +19,16 @@ async function projectId(slug: string): Promise<string> {
   return r.rows[0]!.id;
 }
 
+async function draftVersion(slug: string, tier: "preliminary" | "approved" = "approved", n = 1) {
+  const pid = await projectId(slug);
+  const r = await db.query<{ id: string }>(
+    `insert into public.knowledge_versions (scope_type, project_id, version_number, tier)
+     values ('project', $1, $2, $3) returning id`,
+    [pid, n, tier],
+  );
+  return { pid, versionId: r.rows[0]!.id };
+}
+
 beforeAll(async () => {
   db = await createMigratedDatabase({ seed: true });
   for (const id of Object.values(USERS))
@@ -42,9 +52,9 @@ describe("schema", () => {
     expect(r.rows).toEqual([]);
   });
 
-  it("seeds only draft knowledge (nothing published)", async () => {
+  it("seeds no knowledge versions at all (knowledge comes from the importer)", async () => {
     const r = await db.query<{ n: number }>(
-      "select count(*)::int as n from public.knowledge_versions where status = 'published'",
+      "select count(*)::int as n from public.knowledge_versions",
     );
     expect(r.rows[0]!.n).toBe(0);
   });
@@ -66,13 +76,7 @@ describe("schema", () => {
   });
 
   it("stores 1536-dimension embeddings and a simple-config full text vector", async () => {
-    const pid = await projectId("bhaavbhumi");
-    const v = (
-      await db.query<{ id: string }>(
-        "select id from public.knowledge_versions where project_id=$1",
-        [pid],
-      )
-    ).rows[0]!.id;
+    const { pid, versionId: v } = await draftVersion("bhaavbhumi");
     const doc = await db.query<{ id: string }>(
       `insert into public.knowledge_documents (knowledge_version_id, project_id, doc_type, title, content_md, content_sha256)
        values ($1, $2, 'description', 'Test', 'Clubhouse aur garden', repeat('a', 64)) returning id`,
@@ -168,7 +172,11 @@ describe("row level security", () => {
 
 describe("knowledge publication", () => {
   it("publishes atomically, hides drafts from the runtime and freezes published facts", async () => {
-    const pid = await projectId("suncity");
+    const { pid } = await draftVersion("suncity-anantam");
+    await db.query(
+      "insert into public.project_profiles (knowledge_version_id, project_id, official_name) select id, project_id, 'Suncity Anantam' from public.knowledge_versions where project_id = $1",
+      [pid],
+    );
 
     const runtimeBefore = await asRole(db, "chatbot_runtime", null, () =>
       db.query("select * from public.project_profiles where project_id = $1", [pid]),
@@ -203,7 +211,7 @@ describe("knowledge publication", () => {
         [pid],
       ),
     );
-    expect(runtimeAfter.rows.map((r) => r.official_name)).toEqual(["Suncity"]);
+    expect(runtimeAfter.rows.map((r) => r.official_name)).toEqual(["Suncity Anantam"]);
 
     await expect(
       asRole(db, "authenticated", USERS.manager, () =>
@@ -217,12 +225,12 @@ describe("knowledge publication", () => {
     // Version 2 supersedes version 1; exactly one published version per scope.
     await asRole(db, "authenticated", USERS.manager, async () => {
       const v2 = await db.query<{ id: string }>(
-        `insert into public.knowledge_versions (scope_type, project_id, version_number, status)
-         values ('project', $1, 2, 'in_review') returning id`,
+        `insert into public.knowledge_versions (scope_type, project_id, version_number, status, tier)
+         values ('project', $1, 2, 'in_review', 'approved') returning id`,
         [pid],
       );
       await db.query(
-        "insert into public.project_profiles (knowledge_version_id, project_id, official_name) values ($1, $2, 'Suncity')",
+        "insert into public.project_profiles (knowledge_version_id, project_id, official_name) values ($1, $2, 'Suncity Anantam')",
         [v2.rows[0]!.id, pid],
       );
       await db.query("select public.publish_knowledge_version($1)", [v2.rows[0]!.id]);
@@ -243,17 +251,70 @@ describe("knowledge publication", () => {
   });
 
   it("refuses publication by non-managers", async () => {
-    const pid = await projectId("city-centre");
-    const v = (
-      await db.query<{ id: string }>(
-        "select id from public.knowledge_versions where project_id=$1",
-        [pid],
-      )
-    ).rows[0]!.id;
+    const { versionId: v } = await draftVersion("city-centre");
     await expect(
       asRole(db, "authenticated", USERS.sales, () =>
         db.query("select public.publish_knowledge_version($1)", [v]),
       ),
     ).rejects.toThrow(/not authorised/);
+  });
+});
+
+describe("knowledge tiers", () => {
+  it("hides published preliminary knowledge from the runtime unless explicitly enabled", async () => {
+    const { pid, versionId } = await draftVersion("mangalam-city", "preliminary");
+    await db.query(
+      "insert into public.project_profiles (knowledge_version_id, project_id, official_name) values ($1, $2, 'Mangalam City')",
+      [versionId, pid],
+    );
+    await asRole(db, "authenticated", USERS.manager, async () => {
+      await db.query("update public.knowledge_versions set status = 'in_review' where id = $1", [
+        versionId,
+      ]);
+      await db.query("select public.publish_knowledge_version($1)", [versionId]);
+    });
+
+    const query = () =>
+      db.query("select official_name from public.project_profiles where project_id = $1", [pid]);
+    const hidden = await asRole(db, "chatbot_runtime", null, query);
+    expect(hidden.rows).toEqual([]);
+
+    await db.query("select set_config('app.allow_preliminary_knowledge', 'on', false)");
+    try {
+      const visible = await asRole(db, "chatbot_runtime", null, query);
+      expect(visible.rows).toHaveLength(1);
+    } finally {
+      await db.query("select set_config('app.allow_preliminary_knowledge', '', false)");
+    }
+  });
+
+  it("keeps separate published versions per tier for the same project", async () => {
+    const pid = await projectId("mangalam-city");
+    const approved = await db.query<{ id: string }>(
+      `insert into public.knowledge_versions (scope_type, project_id, version_number, tier, status)
+       values ('project', $1, 1, 'approved', 'in_review') returning id`,
+      [pid],
+    );
+    await asRole(db, "authenticated", USERS.manager, () =>
+      db.query("select public.publish_knowledge_version($1)", [approved.rows[0]!.id]),
+    );
+    const r = await db.query<{ tier: string; status: string }>(
+      "select tier, status from public.knowledge_versions where project_id = $1 order by tier",
+      [pid],
+    );
+    expect(r.rows).toEqual([
+      { tier: "approved", status: "published" },
+      { tier: "preliminary", status: "published" },
+    ]);
+  });
+
+  it("does not let a reviewed version change tier", async () => {
+    const { versionId } = await draftVersion("smart-city", "preliminary");
+    await db.query("update public.knowledge_versions set status = 'in_review' where id = $1", [
+      versionId,
+    ]);
+    await expect(
+      db.query("update public.knowledge_versions set tier = 'approved' where id = $1", [versionId]),
+    ).rejects.toThrow(/tier/);
   });
 });

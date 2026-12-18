@@ -28,6 +28,11 @@ export const areaUnitSchema = z.enum(["sqft", "sqm", "sqyd", "acre"]);
 
 export const knowledgeMetaSchema = z
   .object({
+    /**
+     * preliminary = website-derived development knowledge (local testing only);
+     * approved = management-approved knowledge (e.g. imported from the approved DOCX).
+     */
+    knowledgeTier: z.enum(["preliminary", "approved"]),
     sourceType: z.enum(["website", "document", "admin_entry", "project_brief", "template"]),
     sourceUrls: z.array(httpsUrl),
     sourceDocument: nullableText,
@@ -50,6 +55,11 @@ export const knowledgeMetaSchema = z
   .refine((m) => m.publicationStatus !== "published" || m.approvalStatus === "approved", {
     message: "only approved knowledge can be marked published",
     path: ["publicationStatus"],
+  })
+  .refine((m) => m.knowledgeTier !== "preliminary" || m.approvalStatus !== "approved", {
+    message:
+      "preliminary knowledge can never be marked approved; re-import it as approved knowledge",
+    path: ["approvalStatus"],
   });
 
 const withMeta = <T extends z.ZodRawShape>(shape: T) =>
@@ -113,11 +123,23 @@ export const projectFileSchema = withMeta({
     .object({
       slug,
       officialName: z.string().min(1),
+      /** Umbrella development this project belongs to (e.g. suncity), if any. */
+      parentSlug: slug.nullable(),
       aliases: z.array(z.string().min(1)),
       alternativeSpellings: z.array(z.string().min(1)),
       category: z.enum(["residential", "commercial", "mixed_use"]).nullable(),
       propertyTypes: z.array(
-        z.enum(["plot", "villa", "row_house", "apartment", "shop", "office", "showroom", "other"]),
+        z.enum([
+          "plot",
+          "villa",
+          "bungalow",
+          "row_house",
+          "apartment",
+          "shop",
+          "office",
+          "showroom",
+          "other",
+        ]),
       ),
       status: z.enum(["upcoming", "ongoing", "completed", "unknown"]),
       summary: nullableText,
@@ -213,6 +235,7 @@ export const unitTypesFileSchema = withMeta({
         category: z.enum([
           "plot",
           "villa",
+          "bungalow",
           "row_house",
           "apartment",
           "shop",

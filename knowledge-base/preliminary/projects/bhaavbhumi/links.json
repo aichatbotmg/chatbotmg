@@ -1,0 +1,52 @@
+{
+  "$schema": "../../../schemas/links.schema.json",
+  "schemaVersion": 1,
+  "meta": {
+    "knowledgeTier": "preliminary",
+    "sourceType": "website",
+    "sourceUrls": ["https://mahavirgroupindia.com/project-detail/102"],
+    "sourceDocument": null,
+    "extractedAt": "2026-12-18T15:45:00+05:30",
+    "lastVerifiedAt": null,
+    "verifiedBy": null,
+    "effectiveFrom": null,
+    "expiresAt": null,
+    "version": 1,
+    "publicationStatus": "draft",
+    "approvalStatus": "pending",
+    "approvedBy": null,
+    "notes": null
+  },
+  "links": [
+    {
+      "type": "website",
+      "label": "Bhaavbhumi project page",
+      "url": "https://mahavirgroupindia.com/project-detail/102"
+    },
+    {
+      "type": "virtual_tour",
+      "label": "Bhaavbhumi community 360° tour",
+      "url": "https://mahavirgroupindia.com/vr/BHAAVBHUMI_VR/index.html"
+    },
+    {
+      "type": "virtual_tour",
+      "label": "Villa 1 West 360° tour",
+      "url": "https://mahavirgroupindia.com/vr/BhaavBhumi_Villa_1_West_VR/index.html"
+    },
+    {
+      "type": "virtual_tour",
+      "label": "Villa 3 West 360° tour",
+      "url": "https://mahavirgroupindia.com/vr/BhaavBhumi_Villa_3_West_VR/index.html"
+    },
+    {
+      "type": "virtual_tour",
+      "label": "Villa 4 West 360° tour",
+      "url": "https://mahavirgroupindia.com/vr/BhaavBhumi_Villa_4_West_VR/index.html"
+    },
+    {
+      "type": "brochure",
+      "label": "Bhaavbhumi brochure (PDF)",
+      "url": "https://api.mahavirgroupindia.com/storage/projects/brochures/R9UAaXSSKDRMosMyZzIIYMxuLxSvphbJtyJ6cPyB.pdf"
+    }
+  ]
+}

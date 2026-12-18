@@ -1,0 +1,52 @@
+{
+  "$schema": "../../../schemas/project.schema.json",
+  "schemaVersion": 1,
+  "meta": {
+    "knowledgeTier": "preliminary",
+    "sourceType": "website",
+    "sourceUrls": ["https://mahavirgroupindia.com/project-detail/112"],
+    "sourceDocument": null,
+    "extractedAt": "2026-12-18T15:45:00+05:30",
+    "lastVerifiedAt": null,
+    "verifiedBy": null,
+    "effectiveFrom": null,
+    "expiresAt": null,
+    "version": 1,
+    "publicationStatus": "draft",
+    "approvalStatus": "pending",
+    "approvedBy": null,
+    "notes": "The website gives only the name, location and RERA number. Category is not stated (the name suggests commercial; not recorded until confirmed)."
+  },
+  "project": {
+    "slug": "mahavir-trade-centre",
+    "officialName": "Mahavir Trade Centre",
+    "parentSlug": null,
+    "aliases": [],
+    "alternativeSpellings": ["Mahavir Trade Center", "MTC Rajnandgaon"],
+    "category": null,
+    "propertyTypes": [],
+    "status": "unknown",
+    "summary": null,
+    "location": {
+      "locality": null,
+      "address": "Rajnandgaon Bypass Road, Rajnandgaon (C.G.)",
+      "city": "Rajnandgaon",
+      "district": "Rajnandgaon",
+      "state": "Chhattisgarh",
+      "latitude": null,
+      "longitude": null
+    },
+    "totalArea": null,
+    "totalUnits": null,
+    "legal": {
+      "reraRegistrationNumber": "PCGRERA031024001834",
+      "reraSourceUrl": null,
+      "reraVerificationStatus": "unverified",
+      "constructionStatus": null,
+      "approvedPossessionInfo": null,
+      "approvals": [],
+      "lastVerifiedAt": null
+    },
+    "verificationStatus": "unverified"
+  }
+}

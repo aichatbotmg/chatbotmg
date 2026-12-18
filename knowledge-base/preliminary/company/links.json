@@ -1,0 +1,81 @@
+{
+  "$schema": "../../schemas/links.schema.json",
+  "schemaVersion": 1,
+  "meta": {
+    "knowledgeTier": "preliminary",
+    "sourceType": "website",
+    "sourceUrls": [
+      "https://mahavirgroupindia.com/contact",
+      "https://mahavirgroupindia.com/",
+      "https://mahavirgroupindia.com/virtual-tours"
+    ],
+    "sourceDocument": null,
+    "extractedAt": "2026-12-18T15:45:00+05:30",
+    "lastVerifiedAt": null,
+    "verifiedBy": null,
+    "effectiveFrom": null,
+    "expiresAt": null,
+    "version": 1,
+    "publicationStatus": "draft",
+    "approvalStatus": "pending",
+    "approvedBy": null,
+    "notes": null
+  },
+  "links": [
+    {
+      "type": "google_maps",
+      "label": "Head Office directions (Rajnandgaon)",
+      "url": "https://www.google.com/maps/place/21%C2%B005'39.5%22N+81%C2%B003'25.6%22E/@21.094299,81.057104,17z"
+    },
+    {
+      "type": "google_maps",
+      "label": "Corporate Office directions (Durg)",
+      "url": "https://www.google.com/maps/search/21.185869,+81.270615"
+    },
+    {
+      "type": "virtual_tour",
+      "label": "All 360° tours",
+      "url": "https://mahavirgroupindia.com/virtual-tours"
+    },
+    {
+      "type": "website",
+      "label": "All projects",
+      "url": "https://mahavirgroupindia.com/projects"
+    },
+    {
+      "type": "website",
+      "label": "Contact / schedule a visit",
+      "url": "https://mahavirgroupindia.com/contact"
+    },
+    {
+      "type": "website",
+      "label": "Loan options",
+      "url": "https://mahavirgroupindia.com/finance"
+    },
+    {
+      "type": "website",
+      "label": "EMI calculator",
+      "url": "https://mahavirgroupindia.com/emi-calculator"
+    },
+    {
+      "type": "website",
+      "label": "Careers",
+      "url": "https://mahavirgroupindia.com/careers"
+    },
+    {
+      "type": "other",
+      "label": "Facebook",
+      "url": "https://www.facebook.com/share/17zYujsZLm/"
+    },
+    {
+      "type": "other",
+      "label": "Instagram",
+      "url": "https://www.instagram.com/mahavirgroupofficial"
+    },
+    {
+      "type": "other",
+      "label": "LinkedIn",
+      "url": "https://www.linkedin.com/company/mahavirgroupofficial/"
+    }
+  ]
+}

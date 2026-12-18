@@ -1,0 +1,52 @@
+{
+  "$schema": "../../../schemas/project.schema.json",
+  "schemaVersion": 1,
+  "meta": {
+    "knowledgeTier": "preliminary",
+    "sourceType": "website",
+    "sourceUrls": ["https://mahavirgroupindia.com/project-detail/109"],
+    "sourceDocument": null,
+    "extractedAt": "2026-12-18T15:45:00+05:30",
+    "lastVerifiedAt": null,
+    "verifiedBy": null,
+    "effectiveFrom": null,
+    "expiresAt": null,
+    "version": 1,
+    "publicationStatus": "draft",
+    "approvalStatus": "pending",
+    "approvedBy": null,
+    "notes": null
+  },
+  "project": {
+    "slug": "suncity-extension",
+    "officialName": "Suncity Extension",
+    "parentSlug": "suncity",
+    "aliases": ["Mahavir Suncity Extension"],
+    "alternativeSpellings": ["Sun City Extension", "Suncity Ext"],
+    "category": "residential",
+    "propertyTypes": ["bungalow"],
+    "status": "unknown",
+    "summary": "Bungalow project at Suncity, Kanchanbagh, Rajnandgaon with 3, 4 and 5 BHK homes and recreational amenities.",
+    "location": {
+      "locality": "Kanchanbagh",
+      "address": "Suncity, Kanchanbagh, Rajnandgaon (C.G.)",
+      "city": "Rajnandgaon",
+      "district": "Rajnandgaon",
+      "state": "Chhattisgarh",
+      "latitude": null,
+      "longitude": null
+    },
+    "totalArea": null,
+    "totalUnits": null,
+    "legal": {
+      "reraRegistrationNumber": "PCGRERA200226002044",
+      "reraSourceUrl": null,
+      "reraVerificationStatus": "unverified",
+      "constructionStatus": null,
+      "approvedPossessionInfo": null,
+      "approvals": [],
+      "lastVerifiedAt": null
+    },
+    "verificationStatus": "unverified"
+  }
+}

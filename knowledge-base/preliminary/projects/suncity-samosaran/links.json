@@ -1,0 +1,27 @@
+{
+  "$schema": "../../../schemas/links.schema.json",
+  "schemaVersion": 1,
+  "meta": {
+    "knowledgeTier": "preliminary",
+    "sourceType": "website",
+    "sourceUrls": ["https://mahavirgroupindia.com/project-detail/111"],
+    "sourceDocument": null,
+    "extractedAt": "2026-12-18T15:45:00+05:30",
+    "lastVerifiedAt": null,
+    "verifiedBy": null,
+    "effectiveFrom": null,
+    "expiresAt": null,
+    "version": 1,
+    "publicationStatus": "draft",
+    "approvalStatus": "pending",
+    "approvedBy": null,
+    "notes": null
+  },
+  "links": [
+    {
+      "type": "website",
+      "label": "Suncity Samosaran project page",
+      "url": "https://mahavirgroupindia.com/project-detail/111"
+    }
+  ]
+}

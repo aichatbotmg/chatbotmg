@@ -1,0 +1,32 @@
+{
+  "$schema": "../../../schemas/links.schema.json",
+  "schemaVersion": 1,
+  "meta": {
+    "knowledgeTier": "preliminary",
+    "sourceType": "website",
+    "sourceUrls": ["https://mahavirgroupindia.com/project-detail/104"],
+    "sourceDocument": null,
+    "extractedAt": "2026-12-18T15:45:00+05:30",
+    "lastVerifiedAt": null,
+    "verifiedBy": null,
+    "effectiveFrom": null,
+    "expiresAt": null,
+    "version": 1,
+    "publicationStatus": "draft",
+    "approvalStatus": "pending",
+    "approvedBy": null,
+    "notes": null
+  },
+  "links": [
+    {
+      "type": "website",
+      "label": "Mangalam City project page",
+      "url": "https://mahavirgroupindia.com/project-detail/104"
+    },
+    {
+      "type": "virtual_tour",
+      "label": "Mangalam City aerial 360° view",
+      "url": "https://mahavirgroupindia.com/vr/MANGALAM_CITY_VR/index.html"
+    }
+  ]
+}

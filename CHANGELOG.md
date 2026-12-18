@@ -1,5 +1,27 @@
 # Changelog
 
+## [0.2.0] - 2026-12-18 (Phase 2: preliminary company knowledge)
+
+### Added
+
+- Preliminary knowledge from the official website: company profile, history, contacts, links,
+  and 10 project records (Bhaavbhumi, Durg Trade Centre, Mangalam City, City Centre, Smart City,
+  Mahavir Suncity + Extension, Anantam, Samosaran, Mahavir Trade Centre). All unverified.
+- Extraction report with sources, gaps and conflicts (`knowledge-base/extraction-reports/`).
+- Knowledge tiers (preliminary / approved) in files, validator, env (`KNOWLEDGE_ALLOW_PRELIMINARY`)
+  and database. ADR 0009. DOCX import design (`docs/knowledge-base/knowledge-tiers.md`).
+- `bungalow` unit/property type; `projects.parent_project_id` for Suncity sub-projects.
+
+### Changed
+
+- Knowledge-base layout: `preliminary/` and `approved/` replace the Phase 1 placeholder folders.
+- Dev seed no longer creates knowledge versions; knowledge comes from the importer.
+
+### Database migrations
+
+- `20261218000600` knowledge tiers, tier-aware visibility and publication, bungalow category,
+  project hierarchy.
+
 ## [0.1.0] - 2026-12-18 (Phase 1: foundation)
 
 ### Added

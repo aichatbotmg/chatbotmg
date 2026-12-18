@@ -1,0 +1,82 @@
+{
+  "$schema": "../../../schemas/unit-types.schema.json",
+  "schemaVersion": 1,
+  "meta": {
+    "knowledgeTier": "preliminary",
+    "sourceType": "website",
+    "sourceUrls": ["https://mahavirgroupindia.com/project-detail/102"],
+    "sourceDocument": null,
+    "extractedAt": "2026-12-18T15:45:00+05:30",
+    "lastVerifiedAt": null,
+    "verifiedBy": null,
+    "effectiveFrom": null,
+    "expiresAt": null,
+    "version": 1,
+    "publicationStatus": "draft",
+    "approvalStatus": "pending",
+    "approvedBy": null,
+    "notes": "Configurations as named on the website. No sizes are published."
+  },
+  "unitTypes": [
+    {
+      "id": "villa-3bhk",
+      "category": "villa",
+      "label": "3 BHK villa",
+      "bedrooms": 3,
+      "plotArea": null,
+      "constructionArea": null,
+      "carpetArea": null,
+      "builtUpArea": null,
+      "superBuiltUpArea": null,
+      "areaUnit": null,
+      "orientation": null,
+      "notes": null,
+      "verificationStatus": "unverified"
+    },
+    {
+      "id": "villa-4bhk",
+      "category": "villa",
+      "label": "4 BHK villa",
+      "bedrooms": 4,
+      "plotArea": null,
+      "constructionArea": null,
+      "carpetArea": null,
+      "builtUpArea": null,
+      "superBuiltUpArea": null,
+      "areaUnit": null,
+      "orientation": null,
+      "notes": null,
+      "verificationStatus": "unverified"
+    },
+    {
+      "id": "villa-5bhk",
+      "category": "villa",
+      "label": "5 BHK villa",
+      "bedrooms": 5,
+      "plotArea": null,
+      "constructionArea": null,
+      "carpetArea": null,
+      "builtUpArea": null,
+      "superBuiltUpArea": null,
+      "areaUnit": null,
+      "orientation": null,
+      "notes": null,
+      "verificationStatus": "unverified"
+    },
+    {
+      "id": "villa-6bhk",
+      "category": "villa",
+      "label": "6 BHK villa",
+      "bedrooms": 6,
+      "plotArea": null,
+      "constructionArea": null,
+      "carpetArea": null,
+      "builtUpArea": null,
+      "superBuiltUpArea": null,
+      "areaUnit": null,
+      "orientation": null,
+      "notes": null,
+      "verificationStatus": "unverified"
+    }
+  ]
+}

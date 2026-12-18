@@ -1,0 +1,52 @@
+{
+  "$schema": "../../../schemas/project.schema.json",
+  "schemaVersion": 1,
+  "meta": {
+    "knowledgeTier": "preliminary",
+    "sourceType": "website",
+    "sourceUrls": ["https://mahavirgroupindia.com/project-detail/105"],
+    "sourceDocument": null,
+    "extractedAt": "2026-12-18T15:45:00+05:30",
+    "lastVerifiedAt": null,
+    "verifiedBy": null,
+    "effectiveFrom": null,
+    "expiresAt": null,
+    "version": 1,
+    "publicationStatus": "draft",
+    "approvalStatus": "pending",
+    "approvedBy": null,
+    "notes": "CONFLICT: the RERA number shown on the City Centre page is identical to the one on the Bhaavbhumi page (PCGRERA230224001734). Likely a website error; must be confirmed before use."
+  },
+  "project": {
+    "slug": "city-centre",
+    "officialName": "City Centre",
+    "parentSlug": null,
+    "aliases": [],
+    "alternativeSpellings": ["City Center", "City Centre Rajnandgaon"],
+    "category": "commercial",
+    "propertyTypes": ["shop"],
+    "status": "unknown",
+    "summary": "Commercial shopping complex (multipurpose market) in central Rajnandgaon with shops and working spaces.",
+    "location": {
+      "locality": null,
+      "address": "City Centre, Rajnandgaon (C.G.)",
+      "city": "Rajnandgaon",
+      "district": "Rajnandgaon",
+      "state": "Chhattisgarh",
+      "latitude": null,
+      "longitude": null
+    },
+    "totalArea": null,
+    "totalUnits": null,
+    "legal": {
+      "reraRegistrationNumber": "PCGRERA230224001734",
+      "reraSourceUrl": null,
+      "reraVerificationStatus": "conflicting",
+      "constructionStatus": null,
+      "approvedPossessionInfo": null,
+      "approvals": [],
+      "lastVerifiedAt": null
+    },
+    "verificationStatus": "unverified"
+  }
+}

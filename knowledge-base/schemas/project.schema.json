@@ -12,6 +12,13 @@
     "meta": {
       "type": "object",
       "properties": {
+        "knowledgeTier": {
+          "type": "string",
+          "enum": [
+            "preliminary",
+            "approved"
+          ]
+        },
         "sourceType": {
           "type": "string",
           "enum": [
@@ -139,6 +146,7 @@
         }
       },
       "required": [
+        "knowledgeTier",
         "sourceType",
         "sourceUrls",
         "sourceDocument",
@@ -165,6 +173,17 @@
         "officialName": {
           "type": "string",
           "minLength": 1
+        },
+        "parentSlug": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+            },
+            {
+              "type": "null"
+            }
+          ]
         },
         "aliases": {
           "type": "array",
@@ -202,6 +221,7 @@
             "enum": [
               "plot",
               "villa",
+              "bungalow",
               "row_house",
               "apartment",
               "shop",
@@ -489,6 +509,7 @@
       "required": [
         "slug",
         "officialName",
+        "parentSlug",
         "aliases",
         "alternativeSpellings",
         "category",

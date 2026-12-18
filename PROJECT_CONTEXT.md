@@ -1,6 +1,6 @@
 # Project context
 
-_Last updated: 2026-12-18 (end of Phase 1)._
+_Last updated: 2026-12-18 (end of Phase 2)._
 
 ## Business objectives
 
@@ -48,6 +48,15 @@ authoritative; stale/conflicting → hand off; site visits are requests; no paym
 
 Test locally first using knowledge extracted from https://mahavirgroupindia.com/ (draft,
 verified by Mahavir staff), then connect real services and go live.
+
+## Client decisions (2026-12-18, Phase 2)
+
+- Build and test everything locally first: local Next.js, local Supabase via Docker + Supabase CLI
+  (Postgres, pgvector, Auth, Storage), local Git. No hosted Supabase/Vercel/GitHub yet.
+- Real AI for demos: Google Gemini (a "Flash" model) with the client's personal key, configured in
+  `.env.local` only. Mock AI stays for offline work and automated tests.
+- Website data is preliminary; management will provide an approved DOCX later, imported as the
+  `approved` tier (ADR 0009).
 
 ## Known limitations
 

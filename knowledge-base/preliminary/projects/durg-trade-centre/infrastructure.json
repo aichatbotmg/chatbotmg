@@ -1,0 +1,40 @@
+{
+  "$schema": "../../../schemas/infrastructure.schema.json",
+  "schemaVersion": 1,
+  "meta": {
+    "knowledgeTier": "preliminary",
+    "sourceType": "website",
+    "sourceUrls": ["https://mahavirgroupindia.com/project-detail/103"],
+    "sourceDocument": null,
+    "extractedAt": "2026-12-18T15:45:00+05:30",
+    "lastVerifiedAt": null,
+    "verifiedBy": null,
+    "effectiveFrom": null,
+    "expiresAt": null,
+    "version": 1,
+    "publicationStatus": "draft",
+    "approvalStatus": "pending",
+    "approvedBy": null,
+    "notes": null
+  },
+  "items": [
+    {
+      "name": "Internal roads",
+      "category": null,
+      "status": "unverified",
+      "description": null
+    },
+    {
+      "name": "Water supply line",
+      "category": null,
+      "status": "unverified",
+      "description": null
+    },
+    {
+      "name": "Sewerage system",
+      "category": null,
+      "status": "unverified",
+      "description": null
+    }
+  ]
+}

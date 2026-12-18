@@ -1,0 +1,62 @@
+{
+  "$schema": "../../schemas/contact-information.schema.json",
+  "schemaVersion": 1,
+  "meta": {
+    "knowledgeTier": "preliminary",
+    "sourceType": "website",
+    "sourceUrls": ["https://mahavirgroupindia.com/contact", "https://mahavirgroupindia.com/"],
+    "sourceDocument": null,
+    "extractedAt": "2026-12-18T15:45:00+05:30",
+    "lastVerifiedAt": null,
+    "verifiedBy": null,
+    "effectiveFrom": null,
+    "expiresAt": null,
+    "version": 1,
+    "publicationStatus": "draft",
+    "approvalStatus": "pending",
+    "approvedBy": null,
+    "notes": "Office hours stated on the contact page: 10:00 AM - 7:00 PM. The site mentions WhatsApp for site visits but lists no WhatsApp number."
+  },
+  "contacts": [
+    {
+      "type": "phone",
+      "label": "Customer care",
+      "value": "+91 76980 22222",
+      "department": "general",
+      "projectSlug": null,
+      "verificationStatus": "unverified"
+    },
+    {
+      "type": "email",
+      "label": "Customer care",
+      "value": "customercare@mahavirgroupindia.com",
+      "department": "support",
+      "projectSlug": null,
+      "verificationStatus": "unverified"
+    },
+    {
+      "type": "address",
+      "label": "Head Office",
+      "value": "Suncity, Kanchanbagh, Rajnandgaon, Chhattisgarh 491441",
+      "department": "general",
+      "projectSlug": null,
+      "verificationStatus": "unverified"
+    },
+    {
+      "type": "address",
+      "label": "Corporate Office",
+      "value": "Lake View, Bandha Talab, Ganj Para, Durg, Chhattisgarh 491001",
+      "department": "general",
+      "projectSlug": null,
+      "verificationStatus": "unverified"
+    },
+    {
+      "type": "website",
+      "label": "Official website",
+      "value": "https://mahavirgroupindia.com/",
+      "department": null,
+      "projectSlug": null,
+      "verificationStatus": "unverified"
+    }
+  ]
+}

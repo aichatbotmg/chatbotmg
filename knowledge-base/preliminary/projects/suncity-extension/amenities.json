@@ -1,0 +1,52 @@
+{
+  "$schema": "../../../schemas/amenities.schema.json",
+  "schemaVersion": 1,
+  "meta": {
+    "knowledgeTier": "preliminary",
+    "sourceType": "website",
+    "sourceUrls": ["https://mahavirgroupindia.com/project-detail/109"],
+    "sourceDocument": null,
+    "extractedAt": "2026-12-18T15:45:00+05:30",
+    "lastVerifiedAt": null,
+    "verifiedBy": null,
+    "effectiveFrom": null,
+    "expiresAt": null,
+    "version": 1,
+    "publicationStatus": "draft",
+    "approvalStatus": "pending",
+    "approvedBy": null,
+    "notes": null
+  },
+  "items": [
+    {
+      "name": "Badminton",
+      "category": null,
+      "status": "unverified",
+      "description": null
+    },
+    {
+      "name": "Snooker",
+      "category": null,
+      "status": "unverified",
+      "description": null
+    },
+    {
+      "name": "Table tennis",
+      "category": null,
+      "status": "unverified",
+      "description": null
+    },
+    {
+      "name": "Basketball",
+      "category": null,
+      "status": "unverified",
+      "description": null
+    },
+    {
+      "name": "Children's play area",
+      "category": null,
+      "status": "unverified",
+      "description": null
+    }
+  ]
+}

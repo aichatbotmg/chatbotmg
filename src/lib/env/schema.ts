@@ -55,6 +55,7 @@ const rawSchema = z.object({
   APP_ENV: optionalString.pipe(z.enum(APP_ENVS).optional()),
   APP_MODE: optionalString.pipe(z.enum(APP_MODES).optional()),
   ALLOW_MOCK_IN_PRODUCTION_BUILD: booleanFlag,
+  KNOWLEDGE_ALLOW_PRELIMINARY: booleanFlag,
 
   NEXT_PUBLIC_APP_URL: optionalUrl,
 
@@ -107,6 +108,8 @@ export interface ServerEnv {
   appEnv: AppEnv;
   appMode: AppMode;
   isMock: boolean;
+  /** Website-derived preliminary knowledge may be served (development/test only). */
+  allowPreliminaryKnowledge: boolean;
   nodeEnv: RawEnv["NODE_ENV"];
   appUrl: string | undefined;
   supabase: {
@@ -212,6 +215,13 @@ export function parseServerEnv(input: Record<string, string | undefined>): Serve
     problems.push(`ALLOW_MOCK_IN_PRODUCTION_BUILD must not be set when APP_ENV is '${appEnv}'.`);
   }
 
+  if (raw.KNOWLEDGE_ALLOW_PRELIMINARY && !devLike) {
+    problems.push(
+      `KNOWLEDGE_ALLOW_PRELIMINARY must not be set when APP_ENV is '${appEnv}'; ` +
+        "only management-approved knowledge may be served outside development/test.",
+    );
+  }
+
   // --- Live-mode requirements --------------------------------------------------
   const apiKeys: Partial<Record<AiProviderId, string>> = {};
   if (raw.OPENAI_API_KEY) apiKeys.openai = raw.OPENAI_API_KEY;
@@ -280,6 +290,7 @@ export function parseServerEnv(input: Record<string, string | undefined>): Serve
     appEnv,
     appMode,
     isMock: appMode === "mock",
+    allowPreliminaryKnowledge: raw.KNOWLEDGE_ALLOW_PRELIMINARY,
     nodeEnv: raw.NODE_ENV,
     appUrl: raw.NEXT_PUBLIC_APP_URL,
     supabase: {
@@ -338,6 +349,7 @@ export function publicEnvSummary(env: ServerEnv) {
   return {
     appEnv: env.appEnv,
     mode: env.appMode,
+    knowledge: env.allowPreliminaryKnowledge ? "approved+preliminary" : "approved-only",
     optionalServices: {
       distributedRateLimiting: env.services.upstash !== undefined,
       errorMonitoring: env.services.sentryDsn !== undefined,

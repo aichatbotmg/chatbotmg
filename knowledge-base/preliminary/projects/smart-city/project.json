@@ -1,0 +1,52 @@
+{
+  "$schema": "../../../schemas/project.schema.json",
+  "schemaVersion": 1,
+  "meta": {
+    "knowledgeTier": "preliminary",
+    "sourceType": "website",
+    "sourceUrls": ["https://mahavirgroupindia.com/project-detail/107"],
+    "sourceDocument": null,
+    "extractedAt": "2026-12-18T15:45:00+05:30",
+    "lastVerifiedAt": null,
+    "verifiedBy": null,
+    "effectiveFrom": null,
+    "expiresAt": null,
+    "version": 1,
+    "publicationStatus": "draft",
+    "approvalStatus": "pending",
+    "approvedBy": null,
+    "notes": null
+  },
+  "project": {
+    "slug": "smart-city",
+    "officialName": "Smart City",
+    "parentSlug": null,
+    "aliases": [],
+    "alternativeSpellings": ["Mahavir Smart City"],
+    "category": "residential",
+    "propertyTypes": ["plot"],
+    "status": "unknown",
+    "summary": "Gated community of bungalow plots near Farhad Chowk, Rajnandgaon, where buyers build their own homes.",
+    "location": {
+      "locality": "Farhad Chowk",
+      "address": "Farhad Chowk, Rajnandgaon (C.G.)",
+      "city": "Rajnandgaon",
+      "district": "Rajnandgaon",
+      "state": "Chhattisgarh",
+      "latitude": null,
+      "longitude": null
+    },
+    "totalArea": null,
+    "totalUnits": null,
+    "legal": {
+      "reraRegistrationNumber": "PCGRERA061025001973",
+      "reraSourceUrl": null,
+      "reraVerificationStatus": "unverified",
+      "constructionStatus": null,
+      "approvedPossessionInfo": null,
+      "approvals": [],
+      "lastVerifiedAt": null
+    },
+    "verificationStatus": "unverified"
+  }
+}

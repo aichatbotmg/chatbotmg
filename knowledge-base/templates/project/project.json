@@ -2,6 +2,7 @@
   "$schema": "../../schemas/project.schema.json",
   "schemaVersion": 1,
   "meta": {
+    "knowledgeTier": "approved",
     "sourceType": "template",
     "sourceUrls": [],
     "sourceDocument": null,
@@ -19,6 +20,7 @@
   "project": {
     "slug": "example-project",
     "officialName": "Example Project",
+    "parentSlug": null,
     "aliases": [],
     "alternativeSpellings": [],
     "category": null,

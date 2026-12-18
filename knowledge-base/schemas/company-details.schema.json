@@ -12,6 +12,13 @@
     "meta": {
       "type": "object",
       "properties": {
+        "knowledgeTier": {
+          "type": "string",
+          "enum": [
+            "preliminary",
+            "approved"
+          ]
+        },
         "sourceType": {
           "type": "string",
           "enum": [
@@ -139,6 +146,7 @@
         }
       },
       "required": [
+        "knowledgeTier",
         "sourceType",
         "sourceUrls",
         "sourceDocument",

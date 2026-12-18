@@ -1,0 +1,52 @@
+{
+  "$schema": "../../../schemas/project.schema.json",
+  "schemaVersion": 1,
+  "meta": {
+    "knowledgeTier": "preliminary",
+    "sourceType": "website",
+    "sourceUrls": ["https://mahavirgroupindia.com/project-detail/103"],
+    "sourceDocument": null,
+    "extractedAt": "2026-12-18T15:45:00+05:30",
+    "lastVerifiedAt": null,
+    "verifiedBy": null,
+    "effectiveFrom": null,
+    "expiresAt": null,
+    "version": 1,
+    "publicationStatus": "draft",
+    "approvalStatus": "pending",
+    "approvedBy": null,
+    "notes": "Category recorded as commercial because the website describes the site as intended for businesses and visitors. Unit types are not stated."
+  },
+  "project": {
+    "slug": "durg-trade-centre",
+    "officialName": "Durg Trade Centre",
+    "parentSlug": null,
+    "aliases": [],
+    "alternativeSpellings": ["Durg Trade Center", "DTC Durg"],
+    "category": "commercial",
+    "propertyTypes": [],
+    "status": "unknown",
+    "summary": "Planned commercial site in Durg near Pulgaon Chowk, with internal roads, water supply and sewerage.",
+    "location": {
+      "locality": "Pulgaon Chowk",
+      "address": "Pulgaon Chowk, Durg (C.G.)",
+      "city": "Durg",
+      "district": "Durg",
+      "state": "Chhattisgarh",
+      "latitude": null,
+      "longitude": null
+    },
+    "totalArea": null,
+    "totalUnits": null,
+    "legal": {
+      "reraRegistrationNumber": "PCGRERA131221001304",
+      "reraSourceUrl": null,
+      "reraVerificationStatus": "unverified",
+      "constructionStatus": null,
+      "approvedPossessionInfo": null,
+      "approvals": [],
+      "lastVerifiedAt": null
+    },
+    "verificationStatus": "unverified"
+  }
+}

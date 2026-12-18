@@ -1,36 +1,22 @@
 -- =============================================================================
 -- DEVELOPMENT SEED DATA. Not approved company knowledge.
 --
--- Contains only identifiers and names supplied in the project brief. Every project profile
--- is a DRAFT version with unknown facts left NULL / 'unknown' / 'unverified'. Nothing here is
--- published, so the chatbot cannot present any of it to customers. Website-derived drafts are
--- prepared in Phase 2 and published only after administrative verification.
+-- Contains only project identifiers, website configurations and mock AI model rows.
+-- No company or project facts: those are imported from knowledge-base/ by the importer.
 -- Mirrors src/config/websites.dev.ts.
 -- =============================================================================
 
 insert into public.projects (slug) values
-  ('mangalam-city'), ('bhaavbhumi'), ('suncity'),
-  ('durg-trade-centre'), ('city-centre'), ('mahavir-trade-centre')
+  ('bhaavbhumi'), ('durg-trade-centre'), ('mangalam-city'), ('city-centre'), ('smart-city'),
+  ('suncity'), ('suncity-extension'), ('suncity-anantam'), ('suncity-samosaran'), ('mahavir-trade-centre')
 on conflict (slug) do nothing;
 
-insert into public.knowledge_versions (scope_type, project_id, version_number, status, notes)
-select 'project', p.id, 1, 'draft', 'Development placeholder. Facts pending website extraction and verification.'
+update public.projects c set parent_project_id = p.id
 from public.projects p
-on conflict do nothing;
+where p.slug = 'suncity' and c.slug in ('suncity-extension', 'suncity-anantam', 'suncity-samosaran');
 
-insert into public.project_profiles (knowledge_version_id, project_id, official_name, state)
-select kv.id, p.id, n.official_name, null
-from (values
-  ('mangalam-city', 'Mangalam City'),
-  ('bhaavbhumi', 'Bhaavbhumi'),
-  ('suncity', 'Suncity'),
-  ('durg-trade-centre', 'Durg Trade Centre'),
-  ('city-centre', 'City Centre'),
-  ('mahavir-trade-centre', 'Mahavir Trade Centre')
-) as n (slug, official_name)
-join public.projects p on p.slug = n.slug
-join public.knowledge_versions kv on kv.project_id = p.id and kv.version_number = 1
-on conflict do nothing;
+-- Knowledge (profiles, units, amenities, documents, chunks) is loaded by the knowledge importer
+-- from knowledge-base/preliminary (tier 'preliminary') and, later, from the approved DOCX.
 
 insert into public.websites (site_key, name, display_name, welcome_message, suggested_questions,
                              branding, launcher, contact, features, allowed_origins, is_active, dev_only)

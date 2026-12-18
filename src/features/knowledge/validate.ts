@@ -41,6 +41,9 @@ export function validateKnowledgeBase(root = "knowledge-base"): {
     const name = basename(file);
     const rel = relative(root, file).split(sep).join("/");
     const isTemplate = rel.startsWith("templates/");
+    const tierFolder = rel.split("/")[0];
+    const expectedTier =
+      tierFolder === "preliminary" || tierFolder === "approved" ? tierFolder : undefined;
 
     if (name in JSON_FILE_SCHEMAS) {
       let data: unknown;
@@ -66,8 +69,22 @@ export function validateKnowledgeBase(root = "knowledge-base"): {
         }
         continue;
       }
+      const tier = (result.data as { meta: { knowledgeTier: string } }).meta.knowledgeTier;
+      if (!isTemplate && expectedTier === undefined) {
+        issues.push({
+          file: rel,
+          level: "error",
+          message: "knowledge files must live under preliminary/ or approved/",
+        });
+      } else if (expectedTier !== undefined && tier !== expectedTier) {
+        issues.push({
+          file: rel,
+          level: "error",
+          message: `knowledgeTier '${tier}' does not match folder '${expectedTier}/'`,
+        });
+      }
       if (name === "project.json" && !isTemplate) {
-        const folder = rel.split("/")[1];
+        const folder = rel.split("/")[2];
         const projectSlug = (result.data as { project: { slug: string } }).project.slug;
         if (folder !== projectSlug) {
           issues.push({

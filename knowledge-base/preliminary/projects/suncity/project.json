@@ -1,0 +1,52 @@
+{
+  "$schema": "../../../schemas/project.schema.json",
+  "schemaVersion": 1,
+  "meta": {
+    "knowledgeTier": "preliminary",
+    "sourceType": "website",
+    "sourceUrls": ["https://mahavirgroupindia.com/about"],
+    "sourceDocument": null,
+    "extractedAt": "2026-12-18T15:45:00+05:30",
+    "lastVerifiedAt": null,
+    "verifiedBy": null,
+    "effectiveFrom": null,
+    "expiresAt": null,
+    "version": 1,
+    "publicationStatus": "draft",
+    "approvalStatus": "pending",
+    "approvedBy": null,
+    "notes": "Umbrella record. The website does not list Mahavir Suncity as a current project; it appears in the 2013 milestone and in the Head Office address."
+  },
+  "project": {
+    "slug": "suncity",
+    "officialName": "Mahavir Suncity",
+    "parentSlug": null,
+    "aliases": ["Suncity"],
+    "alternativeSpellings": ["Sun City", "Mahavir Sun City"],
+    "category": "residential",
+    "propertyTypes": [],
+    "status": "unknown",
+    "summary": "Mahavir Group villa development at Kanchanbagh, Rajnandgaon, launched in 2013; home to the Head Office. Suncity Extension, Suncity Anantam and Suncity Samosaran are listed as separate projects.",
+    "location": {
+      "locality": "Kanchanbagh",
+      "address": "Suncity, Kanchanbagh, Rajnandgaon (C.G.) 491441",
+      "city": "Rajnandgaon",
+      "district": "Rajnandgaon",
+      "state": "Chhattisgarh",
+      "latitude": null,
+      "longitude": null
+    },
+    "totalArea": null,
+    "totalUnits": null,
+    "legal": {
+      "reraRegistrationNumber": null,
+      "reraSourceUrl": null,
+      "reraVerificationStatus": "unverified",
+      "constructionStatus": null,
+      "approvedPossessionInfo": null,
+      "approvals": [],
+      "lastVerifiedAt": null
+    },
+    "verificationStatus": "unverified"
+  }
+}

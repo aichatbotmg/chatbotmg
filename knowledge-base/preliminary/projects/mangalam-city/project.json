@@ -1,0 +1,52 @@
+{
+  "$schema": "../../../schemas/project.schema.json",
+  "schemaVersion": 1,
+  "meta": {
+    "knowledgeTier": "preliminary",
+    "sourceType": "website",
+    "sourceUrls": ["https://mahavirgroupindia.com/project-detail/104"],
+    "sourceDocument": null,
+    "extractedAt": "2026-12-18T15:45:00+05:30",
+    "lastVerifiedAt": null,
+    "verifiedBy": null,
+    "effectiveFrom": null,
+    "expiresAt": null,
+    "version": 1,
+    "publicationStatus": "draft",
+    "approvalStatus": "pending",
+    "approvedBy": null,
+    "notes": "Category left empty: the website describes residential plots plus commercial shops within the community."
+  },
+  "project": {
+    "slug": "mangalam-city",
+    "officialName": "Mangalam City",
+    "parentSlug": null,
+    "aliases": [],
+    "alternativeSpellings": ["Manglam City", "Mangalam Nagar"],
+    "category": null,
+    "propertyTypes": ["plot", "shop"],
+    "status": "unknown",
+    "summary": "Plotted community in Rajnandgaon where buyers build their own homes, with commercial shops inside the community.",
+    "location": {
+      "locality": "Chikhli, Purana Dhaba Road",
+      "address": "Chikhli, Purana Dhaba Road, Rajnandgaon (C.G.)",
+      "city": "Rajnandgaon",
+      "district": "Rajnandgaon",
+      "state": "Chhattisgarh",
+      "latitude": null,
+      "longitude": null
+    },
+    "totalArea": null,
+    "totalUnits": null,
+    "legal": {
+      "reraRegistrationNumber": "PCGRERA081024001839",
+      "reraSourceUrl": null,
+      "reraVerificationStatus": "unverified",
+      "constructionStatus": null,
+      "approvedPossessionInfo": null,
+      "approvals": [],
+      "lastVerifiedAt": null
+    },
+    "verificationStatus": "unverified"
+  }
+}

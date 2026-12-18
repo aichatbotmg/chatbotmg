@@ -1,14 +1,14 @@
 # Knowledge base (preparation files)
 
-Draft and template files used to prepare, review and import company knowledge. **PostgreSQL is
-the source of truth once knowledge is imported and published**; these files are not read during
-customer conversations. Format rules: docs/knowledge-base/file-formats.md.
+Files used to prepare, review and import company knowledge. **PostgreSQL is the source of truth
+once knowledge is imported and published**; these files are never read during conversations.
 
-- `company/`, `sales/`, `customer-support/`: company-level knowledge
-- `projects/<slug>/`: per-project files (see `templates/project/` for the full set)
-- `documents/`: local-only source documents (git-ignored)
+- `preliminary/`: website-derived knowledge (2026-12-18), unverified, local testing only
+- `approved/`: management-approved knowledge (generated from the approved DOCX; empty for now)
+- `templates/`: one example of every file type
 - `schemas/`: generated JSON Schemas (`pnpm kb:schemas`)
-- `extraction-reports/`: website import reports (Phase 2)
+- `documents/`: local-only source documents (git-ignored)
+- `extraction-reports/`: what was extracted, from where, gaps and conflicts
 
-Everything currently here is **draft**: only names, identifiers, the official website address and
-the state named in the project brief are filled in. Validate with `pnpm kb:validate`.
+Rules: `docs/knowledge-base/file-formats.md` and `docs/knowledge-base/knowledge-tiers.md`.
+Validate with `pnpm kb:validate`.

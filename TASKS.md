@@ -30,7 +30,23 @@ _Updated 2026-12-18._
 | HTTP checks (headers, CORS, 404s) via curl  | pass                                                                                            |
 | `pnpm test:e2e`                             | 19 passed, 3 skipped (by design), Chrome desktop + Pixel 7 emulation, run twice. WebKit not run |
 
-## Current / next (Phase 2)
+## Completed (Phase 2, 2026-12-18)
+
+- [x] Limited extraction of the official website (sitemap + 15 pages) into `knowledge-base/preliminary/`
+- [x] Extraction report with gaps and conflicts
+- [x] Preliminary/approved tiers in files, validator, env and database (+ tests: 58 Vitest passing)
+
+## Next (Phase 3+: local functional build). Waiting on the client for:
+
+- [ ] The rest of the client's message (it was cut off at "5. Real")
+- [ ] Docker Desktop installed on the Windows machine (needed for local Supabase)
+- [ ] A new Gemini API key placed in `.env.local` by the client (the key pasted in chat must be revoked)
+
+Planned: local Supabase (`supabase init/start`), knowledge importer (JSON/MD/CSV → Postgres,
+chunks + embeddings), structured SQL retrieval, hybrid RAG, Gemini provider via Vercel AI SDK,
+working chat, admin dashboard, DOCX importer.
+
+## Previously planned for Phase 2 (superseded)
 
 - [ ] Run the website crawler on a machine with internet access (or provide saved pages)
 - [ ] Generate extraction report + draft project files; list gaps and conflicts for Mahavir staff

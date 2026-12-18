@@ -1,0 +1,46 @@
+{
+  "$schema": "../../../schemas/amenities.schema.json",
+  "schemaVersion": 1,
+  "meta": {
+    "knowledgeTier": "preliminary",
+    "sourceType": "website",
+    "sourceUrls": ["https://mahavirgroupindia.com/project-detail/102"],
+    "sourceDocument": null,
+    "extractedAt": "2026-12-18T15:45:00+05:30",
+    "lastVerifiedAt": null,
+    "verifiedBy": null,
+    "effectiveFrom": null,
+    "expiresAt": null,
+    "version": 1,
+    "publicationStatus": "draft",
+    "approvalStatus": "pending",
+    "approvedBy": null,
+    "notes": null
+  },
+  "items": [
+    {
+      "name": "Clubhouse",
+      "category": null,
+      "status": "unverified",
+      "description": null
+    },
+    {
+      "name": "Open gym",
+      "category": null,
+      "status": "unverified",
+      "description": null
+    },
+    {
+      "name": "Kids' play area",
+      "category": null,
+      "status": "unverified",
+      "description": null
+    },
+    {
+      "name": "Landscaped green areas",
+      "category": null,
+      "status": "unverified",
+      "description": null
+    }
+  ]
+}

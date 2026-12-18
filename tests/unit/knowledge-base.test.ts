@@ -28,19 +28,31 @@ describe("repository knowledge base", () => {
     expect(issues.filter((i) => i.level === "error")).toEqual([]);
   });
 
-  it("contains no published or approved knowledge yet", () => {
-    for (const slug of ["mangalam-city", "bhaavbhumi", "suncity"]) {
-      const file = JSON.parse(readFileSync(`knowledge-base/projects/${slug}/project.json`, "utf8"));
-      expect(file.meta.publicationStatus).toBe("draft");
-      expect(file.project.legal.reraRegistrationNumber).toBeNull();
+  it("keeps website-derived knowledge preliminary, unverified and unapproved", () => {
+    for (const slug of ["mangalam-city", "bhaavbhumi", "suncity-extension", "city-centre"]) {
+      const file = JSON.parse(
+        readFileSync(`knowledge-base/preliminary/projects/${slug}/project.json`, "utf8"),
+      );
+      expect(file.meta.knowledgeTier).toBe("preliminary");
+      expect(file.meta.approvalStatus).toBe("pending");
+      expect(file.meta.sourceUrls[0]).toMatch(/^https:\/\/mahavirgroupindia\.com\//);
+      expect(file.project.verificationStatus).toBe("unverified");
+      expect(file.project.legal.reraVerificationStatus).not.toBe("verified");
     }
+  });
+
+  it("flags the duplicated City Centre RERA number as conflicting", () => {
+    const file = JSON.parse(
+      readFileSync("knowledge-base/preliminary/projects/city-centre/project.json", "utf8"),
+    );
+    expect(file.project.legal.reraVerificationStatus).toBe("conflicting");
   });
 });
 
 describe("validator catches bad data", () => {
   it("rejects a project whose slug does not match its folder", () => {
     const project = template("project.json"); // slug: example-project
-    const root = tempKb({ "projects/other-name/project.json": project });
+    const root = tempKb({ "approved/projects/other-name/project.json": project });
     const { issues } = validateKnowledgeBase(root);
     expect(issues.some((i) => i.message.includes("does not match folder"))).toBe(true);
   });
@@ -67,6 +79,21 @@ describe("validator catches bad data", () => {
   it("flags unrecognised files as warnings", () => {
     const root = tempKb({ "projects/x/notes.txt": "hello" });
     expect(validateKnowledgeBase(root).issues[0]?.level).toBe("warning");
+  });
+
+  it("rejects knowledge whose tier does not match its folder", () => {
+    const root = tempKb({
+      "preliminary/projects/example-project/project.json": template("project.json"),
+    });
+    expect(validateKnowledgeBase(root).issues[0]?.message).toContain("does not match folder");
+  });
+
+  it("never allows preliminary knowledge to be marked approved", () => {
+    const data = JSON.parse(template("project.json"));
+    data.meta.knowledgeTier = "preliminary";
+    data.meta.approvalStatus = "approved";
+    data.meta.approvedBy = "someone";
+    expect(projectFileSchema.safeParse(data).success).toBe(false);
   });
 
   it("requires a registration number for verified RERA status", () => {
