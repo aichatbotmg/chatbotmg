@@ -66,3 +66,18 @@ export async function asRole<T>(
     await db.query("select set_config('request.jwt.claim.sub', '', false)");
   }
 }
+
+/**
+ * Expose a migrated PGlite database over the Postgres wire protocol so application code using
+ * the real `postgres` client can be tested end to end. PGlite runs one session at a time, so
+ * clients must use max: 1 connection.
+ */
+export async function startPgliteServer(db: PGlite, port: number) {
+  const { PGLiteSocketServer } = await import("@electric-sql/pglite-socket");
+  const server = new PGLiteSocketServer({ db, port, host: "127.0.0.1" });
+  await server.start();
+  return {
+    url: `postgres://postgres:postgres@127.0.0.1:${port}/postgres`,
+    stop: () => server.stop(),
+  };
+}

@@ -1,6 +1,6 @@
 # Project context
 
-_Last updated: 2026-12-18 (end of Phase 2)._
+_Last updated: 2026-12-18 (local functional build)._
 
 ## Business objectives
 

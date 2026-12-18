@@ -1,87 +1,20 @@
 /**
- * MOCK AI PROVIDERS: development and automated tests only.
+ * MOCK AI MODELS: offline development and automated tests only.
  *
- * These never call an external service and never produce company facts. Every chat
- * response is prefixed with MOCK_RESPONSE_PREFIX so mocked output cannot be mistaken for
- * real behaviour. The environment guard (src/lib/env/schema.ts) prevents mock mode in
- * staging and production.
+ * Built on the AI SDK's official test doubles so mock and real providers share the exact same
+ * code path. Chat output is prefixed with MOCK_RESPONSE_PREFIX and only echoes retrieved
+ * context; it never invents facts. Embeddings are deterministic hashed bag-of-words vectors:
+ * useful for exercising the pipeline, useless for judging retrieval quality.
  */
-import type {
-  ChatGenerationRequest,
-  ChatGenerationResult,
-  ChatProvider,
-  EmbeddingProvider,
-} from "./types";
+import { simulateReadableStream } from "ai";
+import { MockEmbeddingModelV4, MockLanguageModelV4 } from "ai/test";
 
 export const MOCK_RESPONSE_PREFIX = "[MOCK RESPONSE]";
 
-/** Rough, deterministic token estimate (about 4 characters per token). Mock only. */
 export function estimateTokens(text: string): number {
   return Math.max(1, Math.ceil(text.length / 4));
 }
 
-function lastUserMessage(request: ChatGenerationRequest): string {
-  for (let i = request.messages.length - 1; i >= 0; i--) {
-    const m = request.messages[i];
-    if (m?.role === "user") return m.content;
-  }
-  return "";
-}
-
-function buildMockText(request: ChatGenerationRequest): string {
-  const question = lastUserMessage(request).slice(0, 200);
-  return (
-    `${MOCK_RESPONSE_PREFIX} This is a simulated reply from the development mock provider. ` +
-    `No real AI model or company knowledge was used. You asked: "${question}"`
-  );
-}
-
-export class MockChatProvider implements ChatProvider {
-  readonly provider = "mock";
-  readonly isMock = true;
-  constructor(readonly model: string = "mock-chat-v1") {}
-
-  async generate(request: ChatGenerationRequest): Promise<ChatGenerationResult> {
-    const started = performance.now();
-    request.signal?.throwIfAborted();
-    const text = buildMockText(request);
-    return this.result(request, text, started);
-  }
-
-  async *stream(
-    request: ChatGenerationRequest,
-  ): AsyncGenerator<string, ChatGenerationResult, void> {
-    const started = performance.now();
-    const text = buildMockText(request);
-    for (const word of text.split(/(?<=\s)/)) {
-      request.signal?.throwIfAborted();
-      yield word;
-    }
-    return this.result(request, text, started);
-  }
-
-  private result(
-    request: ChatGenerationRequest,
-    text: string,
-    started: number,
-  ): ChatGenerationResult {
-    const input = [
-      request.system,
-      request.context ?? "",
-      ...request.messages.map((m) => m.content),
-    ].join("\n");
-    return {
-      text,
-      provider: this.provider,
-      model: this.model,
-      usage: { inputTokens: estimateTokens(input), outputTokens: estimateTokens(text) },
-      latencyMs: performance.now() - started,
-      isMock: true,
-    };
-  }
-}
-
-/** 32-bit FNV-1a hash. */
 function fnv1a(input: string, seed = 0x811c9dc5): number {
   let hash = seed >>> 0;
   for (let i = 0; i < input.length; i++) {
@@ -100,33 +33,115 @@ export function mockTokenize(text: string): string[] {
     .filter((t) => t.length > 0);
 }
 
-/**
- * Deterministic "hashed bag of words" embeddings. Texts that share words get similar vectors,
- * which is enough to exercise the retrieval pipeline locally. It has no semantic or
- * multilingual understanding and must never be used to judge retrieval quality.
- */
-export class MockEmbeddingProvider implements EmbeddingProvider {
-  readonly provider = "mock";
-  readonly isMock = true;
-  readonly model: string;
-  constructor(
-    readonly dimensions: number = 1536,
-    model = "mock-embedding-v1",
-  ) {
-    this.model = model;
+export function mockEmbed(text: string, dimensions: number): number[] {
+  const vector = new Array<number>(dimensions).fill(0);
+  for (const token of mockTokenize(text)) {
+    const index = fnv1a(token) % dimensions;
+    const sign = fnv1a(token, 0x9e3779b9) % 2 === 0 ? 1 : -1;
+    vector[index] = (vector[index] ?? 0) + sign;
   }
+  const norm = Math.hypot(...vector);
+  return norm === 0 ? vector : vector.map((v) => v / norm);
+}
 
-  async embed(texts: readonly string[], signal?: AbortSignal): Promise<number[][]> {
-    return texts.map((text) => {
-      signal?.throwIfAborted();
-      const vector = new Array<number>(this.dimensions).fill(0);
-      for (const token of mockTokenize(text)) {
-        const index = fnv1a(token) % this.dimensions;
-        const sign = fnv1a(token, 0x9e3779b9) % 2 === 0 ? 1 : -1;
-        vector[index] = (vector[index] ?? 0) + sign;
-      }
-      const norm = Math.hypot(...vector);
-      return norm === 0 ? vector : vector.map((v) => v / norm);
-    });
+type PromptMessage = { role: string; content: unknown };
+
+function textOf(content: unknown): string {
+  if (typeof content === "string") return content;
+  if (Array.isArray(content)) {
+    return content
+      .map((p) =>
+        p && typeof p === "object" && "text" in p ? String((p as { text: unknown }).text) : "",
+      )
+      .join(" ");
   }
+  return "";
+}
+
+/** Deterministic reply built only from the prompt: last question + start of the knowledge block. */
+export function buildMockReply(prompt: readonly PromptMessage[]): string {
+  const system = prompt
+    .filter((m) => m.role === "system")
+    .map((m) => textOf(m.content))
+    .join("\n");
+  const lastUser = [...prompt].reverse().find((m) => m.role === "user");
+  const question = textOf(lastUser?.content).slice(0, 200);
+  // The knowledge block is the last <knowledge>…</knowledge> section (rules mention the tag too).
+  const start = system.lastIndexOf("<knowledge>\n");
+  const end = system.lastIndexOf("</knowledge>");
+  const knowledge = start >= 0 && end > start ? system.slice(start + 12, end).trim() : "";
+  const firstFacts = knowledge.split("\n").filter(Boolean).slice(0, 6).join("\n");
+  return (
+    `${MOCK_RESPONSE_PREFIX} Simulated reply; no real AI model was used.\n\n` +
+    `Question: "${question}"\n\n` +
+    (firstFacts ? `Retrieved knowledge (excerpt):\n${firstFacts}` : "No knowledge was retrieved.")
+  );
+}
+
+function usageFor(input: string, output: string) {
+  return {
+    inputTokens: {
+      total: estimateTokens(input),
+      noCache: estimateTokens(input),
+      cacheRead: undefined,
+      cacheWrite: undefined,
+    },
+    outputTokens: {
+      total: estimateTokens(output),
+      text: estimateTokens(output),
+      reasoning: undefined,
+    },
+  };
+}
+
+export function createMockChatModel(modelId = "mock-chat-v1") {
+  return new MockLanguageModelV4({
+    provider: "mock",
+    modelId,
+    doGenerate: async (options) => {
+      const prompt = options.prompt as unknown as PromptMessage[];
+      const text = buildMockReply(prompt);
+      return {
+        content: [{ type: "text", text }],
+        finishReason: { unified: "stop", raw: undefined },
+        usage: usageFor(JSON.stringify(prompt), text),
+        warnings: [],
+      };
+    },
+    doStream: async (options) => {
+      const prompt = options.prompt as unknown as PromptMessage[];
+      const text = buildMockReply(prompt);
+      const words = text.split(/(?<=\s)/);
+      return {
+        stream: simulateReadableStream({
+          initialDelayInMs: 0,
+          chunkDelayInMs: 5,
+          chunks: [
+            { type: "text-start" as const, id: "t1" },
+            ...words.map((delta) => ({ type: "text-delta" as const, id: "t1", delta })),
+            { type: "text-end" as const, id: "t1" },
+            {
+              type: "finish" as const,
+              finishReason: { unified: "stop" as const, raw: undefined },
+              logprobs: undefined,
+              usage: usageFor(JSON.stringify(prompt), text),
+            },
+          ],
+        }),
+      };
+    },
+  });
+}
+
+export function createMockEmbeddingModel(dimensions: number, modelId = "mock-embedding-v1") {
+  return new MockEmbeddingModelV4({
+    provider: "mock",
+    modelId,
+    maxEmbeddingsPerCall: 100,
+    doEmbed: async ({ values }) => ({
+      embeddings: values.map((v) => mockEmbed(String(v), dimensions)),
+      usage: { tokens: values.reduce((n, v) => n + estimateTokens(String(v)), 0) },
+      warnings: [],
+    }),
+  });
 }

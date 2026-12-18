@@ -1,5 +1,21 @@
 # Changelog
 
+## [0.3.0] - 2026-12-18 (local functional build: database, ingestion, RAG, Gemini chat)
+
+### Added
+
+- Local Supabase (Docker) configuration and one-command setup (`pnpm setup:local`).
+- Knowledge importer with chunking, embeddings, idempotent versioning and local auto-publish of preliminary knowledge.
+- Gemini integration through the Vercel AI SDK; AI SDK mock models for tests and offline work.
+- Structured SQL retrieval, alias/trigram project resolution and hybrid (vector + keyword, RRF) search.
+- Chat engine with Level 0 routing, follow-up context and grounded, versioned system prompt.
+- Chat session and streaming chat APIs; functional chat UI in the widget.
+- Docs: `docs/deployment/local-setup.md`.
+
+### Database migrations
+
+- `20261218000700` system publication of preliminary knowledge, company-level links, version content fingerprint.
+
 ## [0.2.0] - 2026-12-18 (Phase 2: preliminary company knowledge)
 
 ### Added

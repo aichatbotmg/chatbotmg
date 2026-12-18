@@ -5,8 +5,9 @@ An independent, embeddable, knowledge-driven real estate assistant for Mahavir G
 iframe served by this app. Knowledge comes from reviewed and published database records, never
 from the model's memory or live scraping.
 
-> **Status: Phase 1 (foundation) complete, running in MOCK MODE.** No real AI, database or
-> company knowledge is connected yet. See `TASKS.md` and `PROJECT_CONTEXT.md`.
+> **Status:** working local build: local Supabase database, knowledge import, hybrid RAG and
+> streaming chat with Google Gemini. Knowledge is preliminary (from the public website), not
+> management-approved. Admin dashboard is next. Setup: `docs/deployment/local-setup.md`.
 
 ## Stack
 
@@ -27,10 +28,12 @@ Details and version rationale: `docs/architecture/overview.md`.
 
 ## Local development
 
+Full guide: **`docs/deployment/local-setup.md`** (Docker + local Supabase + Gemini).
+
 ```bash
 pnpm install
-cp .env.example .env.local        # Windows PowerShell: Copy-Item .env.example .env.local
-pnpm dev                          # http://localhost:3000  (mock mode)
+pnpm setup:local                  # Supabase in Docker, migrations, .env.local, knowledge import
+pnpm dev                          # http://localhost:3000
 pnpm demo:site                    # http://localhost:4000  independent demo host website
 ```
 

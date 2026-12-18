@@ -36,15 +36,27 @@ _Updated 2026-12-18._
 - [x] Extraction report with gaps and conflicts
 - [x] Preliminary/approved tiers in files, validator, env and database (+ tests: 58 Vitest passing)
 
-## Next (Phase 3+: local functional build). Waiting on the client for:
+## Completed (Phase 3/4 core, 2026-12-18): local functional build
 
-- [ ] The rest of the client's message (it was cut off at "5. Real")
-- [ ] Docker Desktop installed on the Windows machine (needed for local Supabase)
-- [ ] A new Gemini API key placed in `.env.local` by the client (the key pasted in chat must be revoked)
+- [x] Local Supabase config (`supabase/config.jsonc`, public sign-up disabled) and scripts: `db:start`, `db:reset`, `db:env`, `setup:local`
+- [x] Postgres client (`postgres`), runtime connection as `chatbot_runtime` with tier-aware setting
+- [x] Knowledge importer: JSON/MD/CSV -> versions, profiles, units, amenities, links, chunks, embeddings; idempotent; auto-publish preliminary only
+- [x] Gemini via Vercel AI SDK (`gemini-3.8-flash`, `gemini-embedding-001` @ 1536 dims); AI SDK mock models for tests/offline
+- [x] Retrieval: alias + trigram project resolution, structured facts, hybrid vector + FTS with RRF, approved-over-preliminary
+- [x] Chat engine: Level 0 (greeting, contact, abuse), follow-up context, site default project, grounded prompt v1
+- [x] `/api/chat/session`, `/api/chat` (streaming), session tokens (hash only), local rate limits, message + usage logging
+- [x] Working chat UI in the widget (streaming, suggested questions, restart, safe Markdown)
+- [x] Tests: 81 Vitest passing (incl. importer, retrieval, routing, sessions on PGlite); smoke-tested the running app in mock mode
 
-Planned: local Supabase (`supabase init/start`), knowledge importer (JSON/MD/CSV → Postgres,
-chunks + embeddings), structured SQL retrieval, hybrid RAG, Gemini provider via Vercel AI SDK,
-working chat, admin dashboard, DOCX importer.
+## Next
+
+- [ ] Client: install Docker, run `pnpm setup:local`, try the demo with real Gemini (not testable from the build sandbox: Google API blocked there)
+- [ ] Admin dashboard (Supabase Auth login, knowledge review/publish, conversations, leads)
+- [ ] Approved DOCX importer
+- [ ] Lead + site-visit request forms in chat
+- [ ] Moderation layer (multilingual, obfuscation), output validation
+- [ ] Evaluation set (first 50 questions) and real-model evaluation
+- [ ] Rotate the Gemini test key that was shared in chat before any shared/hosted use
 
 ## Previously planned for Phase 2 (superseded)
 

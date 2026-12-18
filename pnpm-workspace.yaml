@@ -6,3 +6,19 @@ minimumReleaseAgeExclude:
   - "@playwright/test@1.66.1"
   - playwright-core@1.66.1
   - playwright@1.66.1
+  - "@ai-sdk/gateway@4.0.175"
+  - "@ai-sdk/google@4.0.145"
+  - "@ai-sdk/mcp@2.0.119"
+  - "@ai-sdk/provider-utils@5.0.96"
+  - "@ai-sdk/provider@4.0.43"
+  - "@ai-sdk/react@4.0.210"
+  - ai@7.1.14
+  - "@supabase/cli-darwin-arm64@3.7.0"
+  - "@supabase/cli-darwin-x64@3.7.0"
+  - "@supabase/cli-linux-arm64-musl@3.7.0"
+  - "@supabase/cli-linux-arm64@3.7.0"
+  - "@supabase/cli-linux-x64-musl@3.7.0"
+  - "@supabase/cli-linux-x64@3.7.0"
+  - "@supabase/cli-windows-arm64@3.7.0"
+  - "@supabase/cli-windows-x64@3.7.0"
+  - supabase@3.7.0

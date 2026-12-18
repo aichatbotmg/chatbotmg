@@ -64,6 +64,7 @@ const rawSchema = z.object({
   NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: optionalString,
   SUPABASE_SECRET_KEY: optionalString,
   DATABASE_URL_CHATBOT_RUNTIME: optionalString,
+  DATABASE_URL_ADMIN: optionalString,
 
   // Public chat session signing
   SESSION_SIGNING_SECRET: optionalString,
@@ -117,6 +118,8 @@ export interface ServerEnv {
     publishableKey: string | undefined;
     secretKey: string | undefined;
     chatbotRuntimeDatabaseUrl: string | undefined;
+    /** Owner connection for local CLI scripts (importer). Never used by request handlers. */
+    adminDatabaseUrl: string | undefined;
   };
   sessionSigningSecret: string | undefined;
   ai: {
@@ -298,6 +301,7 @@ export function parseServerEnv(input: Record<string, string | undefined>): Serve
       publishableKey: raw.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY,
       secretKey: raw.SUPABASE_SECRET_KEY,
       chatbotRuntimeDatabaseUrl: raw.DATABASE_URL_CHATBOT_RUNTIME,
+      adminDatabaseUrl: raw.DATABASE_URL_ADMIN,
     },
     sessionSigningSecret: raw.SESSION_SIGNING_SECRET,
     ai: {
@@ -349,6 +353,7 @@ export function publicEnvSummary(env: ServerEnv) {
   return {
     appEnv: env.appEnv,
     mode: env.appMode,
+    database: env.supabase.chatbotRuntimeDatabaseUrl ? "configured" : "not-configured",
     knowledge: env.allowPreliminaryKnowledge ? "approved+preliminary" : "approved-only",
     optionalServices: {
       distributedRateLimiting: env.services.upstash !== undefined,

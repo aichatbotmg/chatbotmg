@@ -1,6 +1,10 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useChat } from "@ai-sdk/react";
+import { DefaultChatTransport, type UIMessage } from "ai";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+
+import { MessageContent } from "./message-content";
 
 import {
   EMBED_MESSAGE_SOURCE,
@@ -16,12 +20,104 @@ interface ChatShellProps {
   isMock: boolean;
 }
 
-/**
- * Phase 1 chat window shell. Layout, branding and host communication only; the
- * conversation engine (routing, retrieval, streaming) is implemented in Phases 4-5.
- */
+const ERROR_TEXT: Record<string, string> = {
+  database_not_configured: "The assistant's knowledge database is not running yet.",
+  rate_limited: "You're sending messages quickly. Please wait a moment.",
+  session_limit_reached: "This conversation has reached its limit. Please start a new chat.",
+  invalid_session: "Your chat session expired. Please start a new chat.",
+  message_too_long: "That message is too long. Please shorten it.",
+};
+
+// One chat per iframe document, so a module-level store is sufficient. In memory only:
+// no cookies or localStorage (third-party storage is often blocked inside iframes).
+const sessionStore = { token: null as string | null };
+
+async function requestSession(
+  siteKey: string,
+): Promise<{ ok: true } | { ok: false; message: string }> {
+  try {
+    const res = await fetch("/api/chat/session", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ site: siteKey }),
+    });
+    const body = (await res.json().catch(() => ({}))) as { token?: string; error?: string };
+    if (!res.ok || !body.token) throw new Error(body.error ?? "session_failed");
+    sessionStore.token = body.token;
+    return { ok: true };
+  } catch (e) {
+    sessionStore.token = null;
+    const code = e instanceof Error ? e.message : "session_failed";
+    return {
+      ok: false,
+      message:
+        ERROR_TEXT[code] ?? "The assistant is unavailable right now. Please try again later.",
+    };
+  }
+}
+
+function textOf(message: UIMessage): string {
+  return message.parts.map((p) => (p.type === "text" ? p.text : "")).join("");
+}
+
+/** Chat window: session handling, streaming conversation and host communication. */
 export function ChatShell({ config, hostOrigin, isMock }: ChatShellProps) {
   const [hostPageUrl, setHostPageUrl] = useState<string | null>(null);
+  const [input, setInput] = useState("");
+  const [sessionError, setSessionError] = useState<string | null>(null);
+  const endRef = useRef<HTMLDivElement>(null);
+
+  const startSession = useCallback(async () => {
+    const result = await requestSession(config.siteKey);
+    setSessionError(result.ok ? null : result.message);
+    return result.ok;
+  }, [config.siteKey]);
+
+  const transport = useMemo(
+    () =>
+      new DefaultChatTransport({
+        api: "/api/chat",
+        headers: () => ({ "x-chat-session": sessionStore.token ?? "" }),
+        body: () => ({ site: config.siteKey }),
+      }),
+    [config.siteKey],
+  );
+  const { messages, sendMessage, status, error, setMessages, clearError } = useChat({ transport });
+  const busy = status === "submitted" || status === "streaming";
+
+  useEffect(() => {
+    let active = true;
+    void requestSession(config.siteKey).then((result) => {
+      if (active) setSessionError(result.ok ? null : result.message);
+    });
+    return () => {
+      active = false;
+    };
+  }, [config.siteKey]);
+
+  useEffect(() => {
+    endRef.current?.scrollIntoView({ block: "end" });
+  }, [messages, status]);
+
+  const send = useCallback(
+    async (text: string) => {
+      const trimmed = text.trim();
+      if (!trimmed || busy) return;
+      if (!sessionStore.token && !(await startSession())) return;
+      clearError();
+      setInput("");
+      await sendMessage({ text: trimmed });
+    },
+    [busy, clearError, sendMessage, startSession],
+  );
+
+  const restart = useCallback(async () => {
+    setMessages([]);
+    clearError();
+    await startSession();
+  }, [clearError, setMessages, startSession]);
+
+  const errorCode = error ? (/"error":"([a-z_]+)"/.exec(error.message)?.[1] ?? "") : "";
 
   const postToHost = useCallback(
     (type: EmbedToHostMessage["type"]) => {
@@ -85,22 +181,28 @@ export function ChatShell({ config, hostOrigin, isMock }: ChatShellProps) {
           role="status"
           className="border-b border-amber-300 bg-amber-50 px-4 py-2 text-xs text-amber-900"
         >
-          Development mock mode: responses are simulated and are not real company information.
+          Development mode: AI responses are simulated ([MOCK RESPONSE]) and knowledge is
+          preliminary.
         </p>
       ) : null}
 
-      <main className="flex-1 space-y-4 overflow-y-auto px-4 py-4" aria-live="polite">
+      <main
+        className="flex-1 space-y-3 overflow-y-auto px-4 py-4"
+        aria-live="polite"
+        aria-busy={busy}
+      >
         <div className="max-w-[85%] rounded-2xl rounded-tl-sm bg-gray-100 px-4 py-3 text-sm leading-relaxed">
           {config.welcomeMessage}
         </div>
-        {config.suggestedQuestions.length > 0 ? (
+        {messages.length === 0 && config.suggestedQuestions.length > 0 ? (
           <ul className="flex flex-wrap gap-2" aria-label="Suggested questions">
             {config.suggestedQuestions.map((q) => (
               <li key={q}>
                 <button
                   type="button"
-                  disabled
-                  className="rounded-full border border-gray-300 px-3 py-1.5 text-xs text-gray-700 disabled:opacity-60"
+                  disabled={busy || sessionError !== null}
+                  onClick={() => void send(q)}
+                  className="rounded-full border border-gray-300 px-3 py-1.5 text-xs text-gray-700 hover:bg-gray-50 disabled:opacity-60"
                 >
                   {q}
                 </button>
@@ -108,28 +210,87 @@ export function ChatShell({ config, hostOrigin, isMock }: ChatShellProps) {
             ))}
           </ul>
         ) : null}
+        {messages.map((m) =>
+          m.role === "user" ? (
+            <div key={m.id} className="flex justify-end">
+              <div
+                className="max-w-[85%] rounded-2xl rounded-tr-sm px-4 py-2.5 text-sm whitespace-pre-wrap"
+                style={{ backgroundColor: branding.primaryColor, color: branding.primaryTextColor }}
+              >
+                {textOf(m)}
+              </div>
+            </div>
+          ) : (
+            <div
+              key={m.id}
+              className="max-w-[90%] rounded-2xl rounded-tl-sm bg-gray-100 px-4 py-3 text-sm leading-relaxed"
+            >
+              <MessageContent text={textOf(m)} />
+            </div>
+          ),
+        )}
+        {status === "submitted" ? (
+          <div className="flex gap-1 px-2 py-2" role="status" aria-label="Assistant is typing">
+            <span className="h-2 w-2 animate-bounce rounded-full bg-gray-400" />
+            <span className="h-2 w-2 animate-bounce rounded-full bg-gray-400 [animation-delay:120ms]" />
+            <span className="h-2 w-2 animate-bounce rounded-full bg-gray-400 [animation-delay:240ms]" />
+          </div>
+        ) : null}
+        {sessionError || error ? (
+          <div
+            role="alert"
+            className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-800"
+          >
+            {sessionError ?? ERROR_TEXT[errorCode] ?? "Something went wrong. Please try again."}{" "}
+            <button
+              type="button"
+              onClick={() => void restart()}
+              className="font-semibold underline"
+            >
+              Start again
+            </button>
+          </div>
+        ) : null}
+        <div ref={endRef} />
       </main>
 
       <footer className="border-t border-gray-200 p-3">
-        <form className="flex gap-2" onSubmit={(e) => e.preventDefault()}>
+        <form
+          className="flex gap-2"
+          onSubmit={(e) => {
+            e.preventDefault();
+            void send(input);
+          }}
+        >
           <label htmlFor="chat-input" className="sr-only">
             Type your message
           </label>
           <input
             id="chat-input"
-            disabled
-            placeholder="Chat engine not connected yet (Phase 4)"
-            className="min-w-0 flex-1 rounded-lg border border-gray-300 px-3 py-2 text-sm disabled:bg-gray-50"
+            value={input}
+            onChange={(e) => setInput(e.currentTarget.value)}
+            maxLength={1000}
+            autoComplete="off"
+            placeholder="Ask about projects, amenities, site visits…"
+            className="min-w-0 flex-1 rounded-lg border border-gray-300 px-3 py-2 text-sm focus-visible:border-gray-500 focus-visible:outline-none"
           />
           <button
             type="submit"
-            disabled
+            disabled={busy || !input.trim()}
             className="rounded-lg px-4 py-2 text-sm font-medium disabled:opacity-50"
             style={{ backgroundColor: branding.primaryColor, color: branding.primaryTextColor }}
           >
             Send
           </button>
         </form>
+        <div className="mt-2 flex items-center justify-between text-[11px] text-gray-500">
+          <span>AI assistant. Please confirm important details with our team.</span>
+          {messages.length > 0 ? (
+            <button type="button" onClick={() => void restart()} className="underline">
+              New chat
+            </button>
+          ) : null}
+        </div>
         {hostPageUrl === null ? null : <span hidden data-host-page-url={hostPageUrl} />}
       </footer>
     </div>

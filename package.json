@@ -16,13 +16,26 @@
     "check": "pnpm typecheck && pnpm lint && pnpm format:check && pnpm test",
     "kb:validate": "tsx scripts/ingest/validate-knowledge-base.ts",
     "kb:schemas": "tsx scripts/ingest/generate-json-schemas.ts",
-    "demo:site": "node scripts/maintenance/serve-demo-site.mjs"
+    "demo:site": "node scripts/maintenance/serve-demo-site.mjs",
+    "db:start": "supabase start",
+    "db:stop": "supabase stop",
+    "db:reset": "supabase db reset",
+    "db:status": "supabase status",
+    "db:env": "tsx scripts/maintenance/setup-local-env.ts",
+    "kb:import": "tsx scripts/ingest/import-knowledge.ts --tier preliminary --publish",
+    "kb:import:approved": "tsx scripts/ingest/import-knowledge.ts --tier approved",
+    "setup:local": "pnpm db:start && pnpm db:reset && pnpm db:env && pnpm kb:import"
   },
   "dependencies": {
+    "@ai-sdk/google": "4.0.145",
+    "@ai-sdk/react": "4.0.210",
+    "ai": "7.1.14",
     "clsx": "^2.1.1",
     "next": "16.5.3",
+    "postgres": "4.3.0",
     "react": "19.3.1",
     "react-dom": "19.3.1",
+    "react-markdown": "10.1.0",
     "server-only": "0.0.1",
     "tailwind-merge": "^3.7.3",
     "zod": "4.6.7"
@@ -30,6 +43,7 @@
   "devDependencies": {
     "@electric-sql/pglite": "^0.6.3",
     "@electric-sql/pglite-pgvector": "0.1.3",
+    "@electric-sql/pglite-socket": "0.3.4",
     "@playwright/test": "1.66.1",
     "@tailwindcss/turbopack": "4.3.3",
     "@types/node": "^22.20.8",
@@ -39,6 +53,7 @@
     "eslint-config-next": "16.5.3",
     "prettier": "3.10.3",
     "prettier-plugin-tailwindcss": "0.8.1",
+    "supabase": "3.7.0",
     "tailwindcss": "4.3.3",
     "tsx": "^4.23.16",
     "typescript": "6.0.3",

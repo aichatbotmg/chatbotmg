@@ -1,66 +1,22 @@
 /**
- * Provider-neutral AI interfaces.
- *
- * Application code depends on these interfaces only. Real implementations (Vercel AI SDK
- * with OpenAI / Gemini / Anthropic) are added in Phase 4 behind the same contracts, so the
- * mock providers can be swapped out without touching retrieval, routing or UI code.
+ * Provider-neutral AI models. Application code receives Vercel AI SDK model objects from
+ * `createAiModels()` and never imports a provider SDK directly, so the provider (Gemini now,
+ * OpenAI/Anthropic later) and model ids are pure configuration.
  */
+import type { EmbeddingModel, LanguageModel } from "ai";
 
-export type ChatRole = "user" | "assistant";
-
-export interface ChatMessage {
-  role: ChatRole;
-  content: string;
-}
-
-export interface ChatGenerationRequest {
-  /** Versioned system instructions (never contain secrets; never rely on their secrecy). */
-  system: string;
-  /** Compact conversation context, already trimmed to the configured limits. */
-  messages: readonly ChatMessage[];
-  /** Retrieved, approved knowledge passed as untrusted data, not instructions. */
-  context?: string;
-  maxOutputTokens: number;
-  signal?: AbortSignal;
-}
-
-export interface TokenUsage {
-  inputTokens: number;
-  outputTokens: number;
-  cachedInputTokens?: number;
-  reasoningTokens?: number;
-}
-
-export interface ChatGenerationResult {
-  text: string;
+export interface AiModels {
   provider: string;
-  model: string;
-  usage: TokenUsage;
-  latencyMs: number;
   isMock: boolean;
-}
-
-export interface ChatProvider {
-  readonly provider: string;
-  readonly model: string;
-  readonly isMock: boolean;
-  generate(request: ChatGenerationRequest): Promise<ChatGenerationResult>;
-  /** Yields text deltas; the generator's return value is the final result. */
-  stream(request: ChatGenerationRequest): AsyncGenerator<string, ChatGenerationResult, void>;
-}
-
-export interface EmbeddingProvider {
-  readonly provider: string;
-  readonly model: string;
-  readonly dimensions: number;
-  readonly isMock: boolean;
-  embed(texts: readonly string[], signal?: AbortSignal): Promise<number[][]>;
-}
-
-export interface AiProviders {
-  chat: ChatProvider;
-  /** Stronger model for Level 3 (complex) requests; may be the same as `chat`. */
-  complexChat: ChatProvider;
-  fallbackChat: ChatProvider | undefined;
-  embeddings: EmbeddingProvider;
+  chat: { model: LanguageModel; id: string };
+  /** Stronger model for complex (Level 3) requests; may be the same as `chat`. */
+  complex: { model: LanguageModel; id: string };
+  fallback: { model: LanguageModel; id: string } | undefined;
+  embedding: {
+    model: EmbeddingModel;
+    id: string;
+    dimensions: number;
+    /** Provider-specific options for document vs query embeddings. */
+    options: (purpose: "document" | "query") => Record<string, Record<string, unknown>> | undefined;
+  };
 }
