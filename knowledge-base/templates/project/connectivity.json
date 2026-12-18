@@ -1,0 +1,29 @@
+{
+  "$schema": "../../schemas/connectivity.schema.json",
+  "schemaVersion": 1,
+  "meta": {
+    "sourceType": "template",
+    "sourceUrls": [],
+    "sourceDocument": null,
+    "extractedAt": null,
+    "lastVerifiedAt": null,
+    "verifiedBy": null,
+    "effectiveFrom": null,
+    "expiresAt": null,
+    "version": 1,
+    "publicationStatus": "draft",
+    "approvalStatus": "pending",
+    "approvedBy": null,
+    "notes": null
+  },
+  "places": [
+    {
+      "name": "Example Railway Station",
+      "type": "railway_station",
+      "distanceKm": null,
+      "travelTimeMinutes": null,
+      "measurementMethod": "unknown",
+      "verificationStatus": "unverified"
+    }
+  ]
+}

@@ -1,0 +1,26 @@
+{
+  "$schema": "../../schemas/links.schema.json",
+  "schemaVersion": 1,
+  "meta": {
+    "sourceType": "template",
+    "sourceUrls": [],
+    "sourceDocument": null,
+    "extractedAt": null,
+    "lastVerifiedAt": null,
+    "verifiedBy": null,
+    "effectiveFrom": null,
+    "expiresAt": null,
+    "version": 1,
+    "publicationStatus": "draft",
+    "approvalStatus": "pending",
+    "approvedBy": null,
+    "notes": null
+  },
+  "links": [
+    {
+      "type": "brochure",
+      "label": "Brochure",
+      "url": "https://example.com/brochure.pdf"
+    }
+  ]
+}

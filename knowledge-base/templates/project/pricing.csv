@@ -1,0 +1,2 @@
+unit_type_id,price_min_inr,price_max_inr,price_basis,inclusions_note,effective_from,valid_until,verification_status,source_url
+plot-example,1000000,1500000,total,"Example only, not a real price",2026-01-01,2026-03-31,unverified,

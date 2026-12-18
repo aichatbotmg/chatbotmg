@@ -1,0 +1,46 @@
+# dependencies
+/node_modules
+/.pnp
+.pnp.*
+
+# testing
+/coverage
+/test-results/
+/playwright-report/
+/blob-report/
+/playwright/.cache/
+
+# next.js / build
+/.next/
+/out/
+/build
+*.tsbuildinfo
+next-env.d.ts
+
+# vercel / supabase local state
+.vercel
+/supabase/.temp/
+/supabase/.branches/
+
+# env files: never commit real values. Only the example is tracked.
+.env*
+!.env.example
+
+# misc
+.DS_Store
+Thumbs.db
+*.pem
+*.key
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.pnpm-debug.log*
+
+# Confidential source documents must never be committed (see knowledge-base/documents/README.md)
+/knowledge-base/documents/**
+!/knowledge-base/documents/README.md
+!/knowledge-base/documents/*/
+!/knowledge-base/documents/*/.gitkeep
+
+# Raw crawl output (may contain unreviewed content)
+/knowledge-base/extraction-reports/raw/

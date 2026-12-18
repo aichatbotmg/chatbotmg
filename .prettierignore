@@ -1,0 +1,8 @@
+node_modules
+.next
+pnpm-lock.yaml
+coverage
+test-results
+playwright-report
+knowledge-base/schemas/*.json
+supabase/.temp

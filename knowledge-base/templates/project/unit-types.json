@@ -1,0 +1,36 @@
+{
+  "$schema": "../../schemas/unit-types.schema.json",
+  "schemaVersion": 1,
+  "meta": {
+    "sourceType": "template",
+    "sourceUrls": [],
+    "sourceDocument": null,
+    "extractedAt": null,
+    "lastVerifiedAt": null,
+    "verifiedBy": null,
+    "effectiveFrom": null,
+    "expiresAt": null,
+    "version": 1,
+    "publicationStatus": "draft",
+    "approvalStatus": "pending",
+    "approvedBy": null,
+    "notes": null
+  },
+  "unitTypes": [
+    {
+      "id": "plot-example",
+      "category": "plot",
+      "label": "Example plot",
+      "bedrooms": null,
+      "plotArea": null,
+      "constructionArea": null,
+      "carpetArea": null,
+      "builtUpArea": null,
+      "superBuiltUpArea": null,
+      "areaUnit": null,
+      "orientation": null,
+      "notes": null,
+      "verificationStatus": "unverified"
+    }
+  ]
+}

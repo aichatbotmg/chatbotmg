@@ -1,0 +1,27 @@
+{
+  "$schema": "../../schemas/infrastructure.schema.json",
+  "schemaVersion": 1,
+  "meta": {
+    "sourceType": "template",
+    "sourceUrls": [],
+    "sourceDocument": null,
+    "extractedAt": null,
+    "lastVerifiedAt": null,
+    "verifiedBy": null,
+    "effectiveFrom": null,
+    "expiresAt": null,
+    "version": 1,
+    "publicationStatus": "draft",
+    "approvalStatus": "pending",
+    "approvedBy": null,
+    "notes": null
+  },
+  "items": [
+    {
+      "name": "Internal roads",
+      "category": "roads",
+      "status": "unverified",
+      "description": null
+    }
+  ]
+}

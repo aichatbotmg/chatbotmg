@@ -1,0 +1,50 @@
+{
+  "$schema": "../../schemas/project.schema.json",
+  "schemaVersion": 1,
+  "meta": {
+    "sourceType": "template",
+    "sourceUrls": [],
+    "sourceDocument": null,
+    "extractedAt": null,
+    "lastVerifiedAt": null,
+    "verifiedBy": null,
+    "effectiveFrom": null,
+    "expiresAt": null,
+    "version": 1,
+    "publicationStatus": "draft",
+    "approvalStatus": "pending",
+    "approvedBy": null,
+    "notes": "TEMPLATE. Copy into projects/<slug>/ and replace values. Leave unknown facts null."
+  },
+  "project": {
+    "slug": "example-project",
+    "officialName": "Example Project",
+    "aliases": [],
+    "alternativeSpellings": [],
+    "category": null,
+    "propertyTypes": [],
+    "status": "unknown",
+    "summary": null,
+    "location": {
+      "locality": null,
+      "address": null,
+      "city": null,
+      "district": null,
+      "state": null,
+      "latitude": null,
+      "longitude": null
+    },
+    "totalArea": null,
+    "totalUnits": null,
+    "legal": {
+      "reraRegistrationNumber": null,
+      "reraSourceUrl": null,
+      "reraVerificationStatus": "unverified",
+      "constructionStatus": null,
+      "approvedPossessionInfo": null,
+      "approvals": [],
+      "lastVerifiedAt": null
+    },
+    "verificationStatus": "unverified"
+  }
+}

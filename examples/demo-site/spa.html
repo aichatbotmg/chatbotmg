@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>SPA demo host</title>
+    <style>
+      body {
+        font-family: system-ui, sans-serif;
+        margin: 0 auto;
+        max-width: 760px;
+        padding: 24px;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>Single-page application host</h1>
+    <p>Buttons below change the URL with history.pushState and re-render the page content.</p>
+    <button id="a">Go to /projects</button> <button id="b">Go to /contact</button>
+    <div id="app">
+      <p>Route: <code id="route"></code></p>
+    </div>
+    <script>
+      function render() {
+        document.getElementById("route").textContent = location.pathname;
+      }
+      document.getElementById("a").onclick = function () {
+        history.pushState({}, "", "/projects");
+        render();
+      };
+      document.getElementById("b").onclick = function () {
+        history.pushState({}, "", "/contact");
+        render();
+      };
+      render();
+    </script>
+    <script src="http://localhost:3000/widget.js" data-site="demo-local" defer></script>
+    <!-- A second copy must be ignored (duplicate-initialisation guard). -->
+    <script src="http://localhost:3000/widget.js" data-site="demo-local" defer></script>
+  </body>
+</html>
