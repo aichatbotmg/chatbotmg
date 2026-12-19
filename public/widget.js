@@ -63,8 +63,10 @@
   var CSS =
     ":host{all:initial}" +
     "*{box-sizing:border-box;font-family:ui-sans-serif,system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif}" +
-    ".launcher{position:fixed;z-index:2147483000;display:flex;align-items:center;gap:8px;border:0;border-radius:999px;" +
-    "padding:12px 18px;font-size:14px;font-weight:600;cursor:pointer;box-shadow:0 6px 20px rgba(0,0,0,.18)}" +
+    ".launcher{position:fixed;z-index:2147483000;display:flex;align-items:center;justify-content:center;border:0;border-radius:9999px;" +
+    "width:56px;height:56px;padding:0;cursor:pointer;box-shadow:0 8px 24px rgba(0,0,0,.22);transition:transform .16s ease,box-shadow .16s ease}" +
+    ".launcher:hover{transform:translateY(-2px);box-shadow:0 12px 28px rgba(0,0,0,.28)}" +
+    ".launcher:active{transform:translateY(0)}" +
     ".launcher:focus-visible{outline:3px solid #2563eb;outline-offset:2px}" +
     ".panel{position:fixed;z-index:2147483001;width:380px;height:640px;" +
     "border-radius:16px;overflow:hidden;background:#fff;box-shadow:0 12px 40px rgba(0,0,0,.22);display:none}" +
@@ -94,6 +96,39 @@
     launcher.style.color = options.textColor;
   }
 
+  function createLauncherIcon() {
+    var ns = "http://www.w3.org/2000/svg";
+    var svg = document.createElementNS(ns, "svg");
+    svg.setAttribute("viewBox", "0 0 24 24");
+    svg.setAttribute("width", "26");
+    svg.setAttribute("height", "26");
+    svg.setAttribute("aria-hidden", "true");
+
+    var bubble = document.createElementNS(ns, "path");
+    bubble.setAttribute("d", "M7.9 20A9 9 0 1 0 4 16.1L2 22Z");
+    bubble.setAttribute("fill", "none");
+    bubble.setAttribute("stroke", "currentColor");
+    bubble.setAttribute("stroke-width", "2");
+    bubble.setAttribute("stroke-linecap", "round");
+    bubble.setAttribute("stroke-linejoin", "round");
+    svg.appendChild(bubble);
+
+    [8, 12, 16].forEach(function (cx) {
+      var dot = document.createElementNS(ns, "circle");
+      dot.setAttribute("cx", String(cx));
+      dot.setAttribute("cy", "12");
+      dot.setAttribute("r", "1.1");
+      dot.setAttribute("fill", "currentColor");
+      svg.appendChild(dot);
+    });
+    return svg;
+  }
+
+  function setLauncherLabel(label) {
+    launcher.setAttribute("aria-label", label);
+    launcher.title = label;
+  }
+
   function build() {
     host = document.createElement("div");
     host.setAttribute("data-mahavir-chat", "");
@@ -108,7 +143,8 @@
     launcher.className = "launcher";
     launcher.setAttribute("aria-haspopup", "dialog");
     launcher.setAttribute("aria-expanded", "false");
-    launcher.textContent = options.label;
+    setLauncherLabel(options.label);
+    launcher.appendChild(createLauncherIcon());
     launcher.addEventListener("click", function () {
       if (state.open) close();
       else open();
@@ -252,7 +288,7 @@
         if (!c) return;
         if (!script.hasAttribute("data-label") && c.launcher && c.launcher.label) {
           options.label = String(c.launcher.label).slice(0, 40);
-          launcher.textContent = options.label;
+          setLauncherLabel(options.label);
           panel.setAttribute("aria-label", options.label);
         }
         if (c.branding && /^#[0-9a-fA-F]{6}$/.test(c.branding.primaryColor || "")) {

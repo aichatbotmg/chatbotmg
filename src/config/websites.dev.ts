@@ -62,7 +62,13 @@ export const DEV_WEBSITE_CONFIGS: readonly WebsiteConfig[] = [
     suggestedQuestions: generalQuestions,
     contact: nullContact,
     features: defaultFeatures,
-    allowedOrigins: ["https://mahavirgroupindia.com", "https://www.mahavirgroupindia.com"],
+    // Temporary test origins (ezauction.online) alongside mahavirgroupindia.com; remove before final launch.
+    allowedOrigins: [
+      "https://mahavirgroupindia.com",
+      "https://www.mahavirgroupindia.com",
+      "https://www.ezauction.online",
+      "https://ezauction.online",
+    ],
     isActive: true,
     devOnly: false,
   },
