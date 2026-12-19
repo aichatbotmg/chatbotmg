@@ -2,6 +2,7 @@
 
 import { useChat } from "@ai-sdk/react";
 import { DefaultChatTransport, type UIMessage } from "ai";
+import Image from "next/image";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 import { LeadForm, type LeadFormHint } from "./lead-form";
@@ -59,6 +60,12 @@ async function requestSession(
 
 function textOf(message: UIMessage): string {
   return message.parts.map((p) => (p.type === "text" ? p.text : "")).join("");
+}
+
+const DEFAULT_ASSISTANT_LOGO = "/assistant-logo.png";
+
+function AssistantLogo({ src, size, className }: { src: string; size: number; className: string }) {
+  return <Image src={src} alt="" width={size} height={size} unoptimized className={className} />;
 }
 
 /** The server attaches a `data-lead-form` part when the customer asks for a call back/visit. */
@@ -179,6 +186,7 @@ export function ChatShell({ config, hostOrigin, isMock }: ChatShellProps) {
   }, [hostOrigin, postToHost]);
 
   const { branding } = config;
+  const logoSrc = branding.logoUrl ?? DEFAULT_ASSISTANT_LOGO;
 
   return (
     <div className="flex h-dvh flex-col bg-white text-gray-900">
@@ -186,7 +194,14 @@ export function ChatShell({ config, hostOrigin, isMock }: ChatShellProps) {
         className="flex items-center justify-between gap-3 px-4 py-3"
         style={{ backgroundColor: branding.primaryColor, color: branding.primaryTextColor }}
       >
-        <h1 className="truncate text-base font-semibold">{config.displayName}</h1>
+        <div className="flex min-w-0 items-center gap-2.5">
+          <AssistantLogo
+            src={logoSrc}
+            size={36}
+            className="h-9 w-9 shrink-0 rounded-full bg-white object-contain p-0.5 shadow-xs"
+          />
+          <h1 className="truncate text-base font-semibold">{config.displayName}</h1>
+        </div>
         {hostOrigin ? (
           <div className="flex items-center gap-1">
             <button
@@ -224,8 +239,15 @@ export function ChatShell({ config, hostOrigin, isMock }: ChatShellProps) {
         aria-live="polite"
         aria-busy={busy}
       >
-        <div className="max-w-[85%] rounded-2xl rounded-tl-sm bg-gray-100 px-4 py-3 text-sm leading-relaxed">
-          {config.welcomeMessage}
+        <div className="flex items-start gap-2">
+          <AssistantLogo
+            src={logoSrc}
+            size={28}
+            className="mt-0.5 h-7 w-7 shrink-0 rounded-full object-contain"
+          />
+          <div className="max-w-[85%] rounded-2xl rounded-tl-sm bg-gray-100 px-4 py-3 text-sm leading-relaxed">
+            {config.welcomeMessage}
+          </div>
         </div>
         {messages.length === 0 && config.suggestedQuestions.length > 0 ? (
           <ul className="flex flex-wrap gap-2" aria-label="Suggested questions">
@@ -254,11 +276,15 @@ export function ChatShell({ config, hostOrigin, isMock }: ChatShellProps) {
               </div>
             </div>
           ) : (
-            <div
-              key={m.id}
-              className="max-w-[90%] rounded-2xl rounded-tl-sm bg-gray-100 px-4 py-3 text-sm leading-relaxed"
-            >
-              <MessageContent text={textOf(m)} />
+            <div key={m.id} className="flex items-start gap-2">
+              <AssistantLogo
+                src={logoSrc}
+                size={28}
+                className="mt-0.5 h-7 w-7 shrink-0 rounded-full object-contain"
+              />
+              <div className="max-w-[85%] rounded-2xl rounded-tl-sm bg-gray-100 px-4 py-3 text-sm leading-relaxed">
+                <MessageContent text={textOf(m)} />
+              </div>
             </div>
           ),
         )}
