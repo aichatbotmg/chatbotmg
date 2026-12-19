@@ -121,10 +121,18 @@ export async function loginAction(form: FormData) {
     fail("unavailable");
   }
   if (!user) fail("invalid");
-  const profile = await withAdminUser(user!.id, (tx) => loadAdminProfile(tx, user!.id)).catch(
-    () => null,
-  );
-  if (!profile) fail("not_admin");
+  let profile: Awaited<ReturnType<typeof loadAdminProfile>> = null;
+  try {
+    profile = await withAdminUser(user!.id, (tx) => loadAdminProfile(tx, user!.id));
+  } catch (e) {
+    // A database/setup problem, not a missing role: say so (details only in the server log).
+    console.error("[admin login] profile lookup failed:", e instanceof Error ? e.message : e);
+    fail("db_error");
+  }
+  if (!profile) {
+    console.warn(`[admin login] ${email} (${user!.id}) has no active admin_profiles row`);
+    fail("not_admin");
+  }
   await startAdminSession(user!.id, user!.email);
   redirect("/admin");
 }

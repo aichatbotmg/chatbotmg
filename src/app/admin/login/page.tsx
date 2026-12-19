@@ -12,7 +12,10 @@ export const metadata: Metadata = {
 const ERRORS: Record<string, string> = {
   missing: "Enter your email and password.",
   invalid: "Wrong email or password.",
-  not_admin: "This account has no admin access. Ask a super admin to grant it.",
+  not_admin:
+    "This account has no active admin access. Run `pnpm admin:check -- --email <your email>` to see why.",
+  db_error:
+    "Password accepted, but the admin database check failed (see the server terminal). Run `pnpm admin:check -- --email <your email>`.",
   rate_limited: "Too many attempts. Please wait 15 minutes and try again.",
   unavailable:
     "Sign-in service is unreachable. Check the Supabase settings and your internet connection.",

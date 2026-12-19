@@ -29,7 +29,8 @@
     "setup:local": "pnpm db:start && pnpm db:reset && pnpm db:env && pnpm kb:import",
     "setup:hosted": "pnpm db:migrate:hosted && pnpm db:env:hosted && pnpm kb:import",
     "admin:grant": "tsx scripts/maintenance/grant-admin.ts",
-    "check:linux": "bash scripts/maintenance/linux-mirror.sh pnpm check"
+    "check:linux": "bash scripts/maintenance/linux-mirror.sh pnpm check",
+    "admin:check": "tsx scripts/maintenance/check-admin.ts"
   },
   "dependencies": {
     "@ai-sdk/google": "4.0.145",
