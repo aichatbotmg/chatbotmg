@@ -2,7 +2,14 @@ import type { PGlite } from "@electric-sql/pglite";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import { prepareTurn, type TurnInput } from "@/features/chat/engine";
-import { createSession, findSession, recordTurn } from "@/features/chat/sessions";
+import {
+  createSession,
+  findSession,
+  loadHistory,
+  recordTurn,
+  spendSince,
+} from "@/features/chat/sessions";
+import { saveLead } from "@/features/leads/lead";
 import { importKnowledge } from "@/features/knowledge/importer";
 import {
   getCompanyFacts,
@@ -158,7 +165,7 @@ describe("retrieval as the chatbot runtime role", () => {
 });
 
 describe("chat turn preparation (routing + grounding)", () => {
-  const base: Omit<TurnInput, "userMessages"> = {
+  const base: Omit<TurnInput, "question" | "earlierUserMessages"> = {
     assistantName: "Mahavir Group Assistant",
     siteDefaultProjectSlug: null,
     siteName: "Mahavir Group corporate website",
@@ -166,7 +173,14 @@ describe("chat turn preparation (routing + grounding)", () => {
     includesPreliminary: true,
   };
   const turn = (userMessages: string[], extra: Partial<TurnInput> = {}) =>
-    asRuntime(true, (tx) => prepareTurn(tx, models, { ...base, ...extra, userMessages }));
+    asRuntime(true, (tx) =>
+      prepareTurn(tx, models, {
+        ...base,
+        ...extra,
+        question: userMessages.at(-1)!,
+        earlierUserMessages: userMessages.slice(0, -1),
+      }),
+    );
 
   it("answers greetings and contact requests without AI (Level 0)", async () => {
     expect(await turn(["namaste"])).toMatchObject({ kind: "direct", intent: "greeting" });
@@ -206,6 +220,30 @@ describe("chat turn preparation (routing + grounding)", () => {
     expect(cc.kind === "generate" && cc.system).toContain("do not quote");
   });
 
+  it("routes call-back and site-visit requests to the lead form, not to the AI", async () => {
+    const t = await turn(["Tell me about Mangalam City", "please call me back"]);
+    expect(t).toMatchObject({
+      kind: "direct",
+      intent: "lead_request",
+      leadForm: { projectSlug: "mangalam-city" },
+    });
+    // A real question that also asks for a visit is answered AND offers the form.
+    const both = await turn(["What is the plot size in Bhaavbhumi? I want to visit the site"]);
+    expect(both.kind).toBe("generate");
+    expect(both.leadForm).toMatchObject({ projectSlug: "bhaavbhumi" });
+  });
+
+  it("treats office space as a property question, not a request for the phone number", async () => {
+    const t = await turn(["Do you have office space for sale?"]);
+    expect(t.kind).toBe("generate");
+  });
+
+  it("searches short follow-ups together with the project they refer to", async () => {
+    const t = await turn(["Tell me about Suncity Anantam", "amenities?"]);
+    expect(t.kind === "generate" && t.projectSlugs).toEqual(["suncity-anantam"]);
+    expect(t.kind === "generate" && t.system).toContain("Mandir");
+  });
+
   it("compares several projects as a complex (Level 3) request", async () => {
     const t = await turn(["Compare Suncity Anantam and Suncity Samosaran amenities"]);
     expect(t.kind === "generate" && t.routeLevel).toBe(3);
@@ -229,13 +267,22 @@ describe("chat sessions and persistence (as chatbot runtime)", () => {
         language: "en",
         intent: "knowledge_query",
         routeLevel: 2,
-        provider: "mock",
-        modelId: "mock-chat-v1",
-        inputTokens: 10,
-        outputTokens: 5,
         latencyMs: 12.5,
         requestId: "req-1",
         status: "success",
+        usage: {
+          purpose: "chat_standard",
+          provider: "mock",
+          modelId: "mock-chat-v1",
+          inputTokens: 10,
+          outputTokens: 5,
+          cachedInputTokens: 0,
+          reasoningTokens: 0,
+          estimatedCostUsd: 0.0001,
+          pricingVersionId: null,
+        },
+        embedding: { provider: "mock", modelId: "mock-embedding-v1", tokens: 3 },
+        gap: "low_confidence",
       }),
     );
     const after = (await asRuntime(true, (tx) => findSession(tx, token, "mahavir-main")))!;
@@ -247,7 +294,63 @@ describe("chat sessions and persistence (as chatbot runtime)", () => {
     const [usage] = await sql<
       { n: number }[]
     >`select count(*)::int as n from public.ai_usage_logs where request_id = 'req-1'`;
-    expect(usage!.n).toBe(1);
+    expect(usage!.n).toBe(2); // chat + query embedding
+    const [gap] = await sql<
+      { reason: string; message_id: bigint | null }[]
+    >`select reason, message_id from public.unanswered_questions where session_id = ${session.id}`;
+    expect(gap).toMatchObject({ reason: "low_confidence" });
+    expect(gap!.message_id).not.toBeNull();
+
+    // Conversation context comes from the database, oldest first.
+    const history = await asRuntime(true, (tx) => loadHistory(tx, session.id));
+    expect(history).toEqual([
+      { role: "user", content: "Bhaavbhumi?" },
+      { role: "assistant", content: "Villas" },
+    ]);
+    // The runtime can check the budget without reading usage rows.
+    expect(
+      await asRuntime(true, (tx) => spendSince(tx, new Date(Date.now() - 3600_000))),
+    ).toBeCloseTo(0.0001, 6);
+    await expect(
+      asRuntime(true, (tx) => tx`select estimated_cost_usd from public.ai_usage_logs`),
+    ).rejects.toThrow(/permission denied/);
+  });
+
+  it("saves call-back requests without letting the runtime read them back", async () => {
+    const created = await asRuntime(true, (tx) => createSession(tx, "mahavir-main", null));
+    const session = (await asRuntime(true, (tx) =>
+      findSession(tx, created!.token, "mahavir-main"),
+    ))!;
+    const request = {
+      site: "mahavir-main",
+      idempotencyKey: "lead-test-key-0000001",
+      name: "Test Customer",
+      mobile: "98765 43210",
+      projectSlug: "bhaavbhumi",
+      wantsSiteVisit: true,
+      preferredDate: null,
+      preferredTimeSlot: "morning" as const,
+      consent: true as const,
+    };
+    const save = () =>
+      asRuntime(true, (tx) =>
+        saveLead(tx, {
+          request,
+          mobileE164: "+919876543210",
+          websiteId: session.websiteId,
+          sessionId: session.id,
+        }),
+      );
+    const first = await save();
+    expect(first.duplicate).toBe(false);
+    expect((await save()).duplicate).toBe(true); // double-click safe
+    const [lead] = await sql<{ mobile_e164: string; project: string }[]>`
+      select l.mobile_e164, p.slug as project from public.leads l
+      join public.projects p on p.id = l.preferred_project_id where l.id = ${first.leadId}`;
+    expect(lead).toEqual({ mobile_e164: "+919876543210", project: "bhaavbhumi" });
+    const [visit] = await sql<{ status: string }[]>`
+      select status from public.site_visit_requests where lead_id = ${first.leadId}`;
+    expect(visit!.status).toBe("requested");
   });
 
   it("stores only a hash of the session token", async () => {

@@ -1,17 +1,28 @@
 import { randomUUID } from "node:crypto";
 
 import {
-  convertToModelMessages,
   createUIMessageStream,
   createUIMessageStreamResponse,
   streamText,
   toUIMessageStream,
+  type ModelMessage,
   type UIMessage,
+  type UIMessageStreamWriter,
 } from "ai";
 import { z } from "zod";
 
-import { prepareTurn } from "@/features/chat/engine";
-import { findSession, MAX_MESSAGES_PER_SESSION, recordTurn } from "@/features/chat/sessions";
+import { prepareTurn, type LeadFormHint } from "@/features/chat/engine";
+import {
+  detectGap,
+  estimateCostUsd,
+  findPrice,
+  findSession,
+  loadHistory,
+  MAX_MESSAGES_PER_SESSION,
+  recordTurn,
+  spendSince,
+  type TurnUsage,
+} from "@/features/chat/sessions";
 import { detectLanguage } from "@/features/knowledge/normalize";
 import { findWebsiteConfig } from "@/features/websites/registry";
 import { siteKeySchema } from "@/features/websites/schema";
@@ -20,8 +31,8 @@ import { isDatabaseConfigured, withRuntime } from "@/lib/db/runtime";
 import { getServerEnv } from "@/lib/env/server";
 import { checkRateLimit, clientIp } from "@/lib/security/rate-limit";
 
-const MAX_HISTORY = 10;
-
+// Only the newest message is read from the request; the conversation context comes from the
+// database, so a client cannot inject fake earlier turns.
 const bodySchema = z.object({
   site: siteKeySchema,
   messages: z
@@ -47,6 +58,29 @@ function textOf(message: UIMessage): string {
 
 const error = (status: number, code: string, headers?: HeadersInit) =>
   Response.json({ error: code }, { status, headers });
+
+const BUSY_TEXT =
+  "Our assistant is very busy right now. Please use the **Request a call back** button below, or contact our sales team directly, and we'll help you personally.";
+
+/** Start of the current day and month in India (budgets follow the business's calendar). */
+function budgetWindows(now = new Date()): { day: Date; month: Date } {
+  const istOffsetMs = 330 * 60_000;
+  const ist = new Date(now.getTime() + istOffsetMs);
+  const day = Date.UTC(ist.getUTCFullYear(), ist.getUTCMonth(), ist.getUTCDate()) - istOffsetMs;
+  const month = Date.UTC(ist.getUTCFullYear(), ist.getUTCMonth(), 1) - istOffsetMs;
+  return { day: new Date(day), month: new Date(month) };
+}
+
+function writeText(writer: UIMessageStreamWriter, text: string) {
+  writer.write({ type: "start" });
+  writer.write({ type: "text-start", id: "direct" });
+  writer.write({ type: "text-delta", id: "direct", delta: text });
+  writer.write({ type: "text-end", id: "direct" });
+}
+
+function writeLeadForm(writer: UIMessageStreamWriter, hint: LeadFormHint | null) {
+  if (hint) writer.write({ type: "data-lead-form", id: "lead-form", data: hint });
+}
 
 export async function POST(request: Request) {
   const started = performance.now();
@@ -83,13 +117,24 @@ export async function POST(request: Request) {
 
   // ---- Routing + retrieval ------------------------------------------------------------
   const models = getAiModels();
-  const userMessages = messages
-    .filter((m) => m.role === "user")
-    .map(textOf)
-    .slice(-6);
+  const { history, overBudget } = await withRuntime(async (tx) => {
+    const h = await loadHistory(tx, session.id);
+    let blocked = false;
+    const dailyLimit = env.ai.dailySpendLimitUsd;
+    const monthlyLimit = env.ai.monthlySpendLimitUsd;
+    if (dailyLimit !== undefined || monthlyLimit !== undefined) {
+      const w = budgetWindows();
+      if (dailyLimit !== undefined && (await spendSince(tx, w.day)) >= dailyLimit) blocked = true;
+      if (!blocked && monthlyLimit !== undefined && (await spendSince(tx, w.month)) >= monthlyLimit)
+        blocked = true;
+    }
+    return { history: h, overBudget: blocked };
+  });
+
   const turn = await withRuntime((tx) =>
     prepareTurn(tx, models, {
-      userMessages,
+      question,
+      earlierUserMessages: history.filter((m) => m.role === "user").map((m) => m.content),
       assistantName: site.displayName,
       siteDefaultProjectSlug: site.defaultProjectSlug,
       siteName: site.name,
@@ -98,85 +143,115 @@ export async function POST(request: Request) {
     }),
   );
   const language = detectLanguage(question);
+  const embedding =
+    turn.kind === "generate"
+      ? { modelId: models.embedding.id, provider: models.provider, tokens: turn.embeddingTokens }
+      : null;
 
-  const persist = (
-    answer: string,
-    extra: {
-      inputTokens: number;
-      outputTokens: number;
-      status: "success" | "error" | "timeout";
-      modelId: string;
-      provider: string;
-    },
-  ) =>
+  const persist = (args: {
+    answer: string;
+    status: "success" | "error" | "timeout" | "budget_blocked";
+    usage: TurnUsage | null;
+    gap: ReturnType<typeof detectGap>;
+  }) =>
     withRuntime((tx) =>
       recordTurn(tx, {
         session,
         question,
-        answer,
         language,
         intent: turn.kind === "direct" ? turn.intent : "knowledge_query",
         routeLevel: turn.routeLevel,
         latencyMs: performance.now() - started,
         requestId,
-        ...extra,
+        embedding,
+        ...args,
       }),
     ).catch((e: unknown) => console.error(`[chat ${requestId}] failed to record turn`, e));
 
   const stream = createUIMessageStream({
     async execute({ writer }) {
-      if (turn.kind === "direct") {
-        writer.write({ type: "start" });
-        writer.write({ type: "text-start", id: "direct" });
-        writer.write({ type: "text-delta", id: "direct", delta: turn.text });
-        writer.write({ type: "text-end", id: "direct" });
+      if (turn.kind === "direct" || overBudget) {
+        const text = turn.kind === "direct" ? turn.text : BUSY_TEXT;
+        writeText(writer, text);
+        writeLeadForm(
+          writer,
+          turn.kind === "direct" ? turn.leadForm : { projectSlug: null, projectName: null },
+        );
         writer.write({ type: "finish" });
-        await persist(turn.text, {
-          inputTokens: 0,
-          outputTokens: 0,
-          status: "success",
-          modelId: "level0",
-          provider: "none",
+        await persist({
+          answer: text,
+          status: turn.kind === "direct" ? "success" : "budget_blocked",
+          usage: null,
+          gap: null,
         });
         return;
       }
 
-      const model = turn.routeLevel === 3 ? models.complex : models.chat;
-      const history = messages.slice(-MAX_HISTORY);
+      const ref = turn.routeLevel === 3 ? models.complex : models.chat;
+      const purpose = turn.routeLevel === 3 ? "chat_complex" : "chat_standard";
+      const modelMessages: ModelMessage[] = [
+        ...history.map((m) => ({ role: m.role, content: m.content }) as ModelMessage),
+        { role: "user", content: question },
+      ];
+      writer.write({ type: "start" });
+      writeLeadForm(writer, turn.leadForm);
       const result = streamText({
-        model: model.model,
+        model: ref.model,
         system: turn.system,
-        messages: await convertToModelMessages(history),
+        messages: modelMessages,
         maxOutputTokens: env.ai.maxOutputTokens,
         temperature: 0.2,
         timeout: env.ai.requestTimeoutMs,
         abortSignal: request.signal,
         maxRetries: 1,
+        providerOptions: ref.providerOptions as never,
       });
-      writer.merge(toUIMessageStream({ stream: result.stream }));
+      writer.merge(toUIMessageStream({ stream: result.stream, sendStart: false }));
       try {
         const [text, usage] = await Promise.all([result.text, result.totalUsage]);
-        await persist(text, {
+        const counts = {
           inputTokens: usage.inputTokens ?? 0,
           outputTokens: usage.outputTokens ?? 0,
+          cachedInputTokens: usage.inputTokenDetails?.cacheReadTokens ?? 0,
+        };
+        const price = await withRuntime((tx) => findPrice(tx, models.provider, ref.id));
+        await persist({
+          answer: text,
           status: "success",
-          modelId: model.id,
-          provider: models.provider,
+          gap: detectGap(text, turn.knowledgeFound),
+          usage: {
+            purpose,
+            provider: models.provider,
+            modelId: ref.id,
+            ...counts,
+            reasoningTokens: usage.outputTokenDetails?.reasoningTokens ?? 0,
+            estimatedCostUsd: estimateCostUsd(price, counts),
+            pricingVersionId: price?.id ?? null,
+          },
         });
       } catch (e) {
-        await persist("", {
-          inputTokens: 0,
-          outputTokens: 0,
+        await persist({
+          answer: "",
           status: "error",
-          modelId: model.id,
-          provider: models.provider,
+          gap: null,
+          usage: {
+            purpose,
+            provider: models.provider,
+            modelId: ref.id,
+            inputTokens: 0,
+            outputTokens: 0,
+            cachedInputTokens: 0,
+            reasoningTokens: 0,
+            estimatedCostUsd: null,
+            pricingVersionId: null,
+          },
         });
         throw e;
       }
     },
     onError: (e) => {
       console.error(`[chat ${requestId}]`, e);
-      return "Sorry, I couldn't answer that just now. Please try again, or contact our team at the number on the website.";
+      return "Sorry, I couldn't answer that just now. Please try again, or use the Request a call back button and our team will contact you.";
     },
   });
 

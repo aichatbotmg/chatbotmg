@@ -3,7 +3,12 @@
  * and into Level 0 replies. Critical facts always carry their verification state, so the model
  * cannot present unverified, conflicting or stale data as confirmed.
  */
-import type { CompanyFacts, ProjectFacts, RetrievedChunk } from "@/features/retrieval/queries";
+import type {
+  CompanyFacts,
+  MatchedFaq,
+  ProjectFacts,
+  RetrievedChunk,
+} from "@/features/retrieval/queries";
 
 const inr = new Intl.NumberFormat("en-IN", { maximumFractionDigits: 0 });
 
@@ -22,7 +27,15 @@ export function formatProjectFacts(p: ProjectFacts): string {
     `- Property types: ${p.propertyTypes.length ? p.propertyTypes.join(", ") : "not stated"}`,
   );
   lines.push(`- Project status: ${p.status === "unknown" ? "not stated" : p.status}`);
-  lines.push(`- Location: ${[p.address, p.city].filter(Boolean).join(", ") || "not stated"}`);
+  lines.push(
+    `- Location: ${[p.locality, p.address, p.city, p.district].filter(Boolean).join(", ") || "not stated"}`,
+  );
+  if (p.totalArea) lines.push(`- Total project area: ${p.totalArea.value} ${p.totalArea.unit}`);
+  if (p.totalUnits) lines.push(`- Total units: ${p.totalUnits}`);
+  if (p.constructionStatus) lines.push(`- Construction status: ${p.constructionStatus}`);
+  lines.push(
+    `- Possession: ${p.possession ?? "NO APPROVED POSSESSION INFORMATION. Never state or estimate a date; offer the sales team."}`,
+  );
   if (p.summary) lines.push(`- Summary: ${p.summary}`);
   lines.push(
     `- RERA registration: ${p.rera.number ?? "not available"}${p.rera.number ? flag(p.rera.status) : ""}` +
@@ -130,4 +143,12 @@ export function formatProjectList(
       )
       .join("\n")
   );
+}
+
+export function formatFaqs(faqs: readonly MatchedFaq[]): string {
+  return faqs
+    .map(
+      (f) => `### Q: ${f.question} (${f.projectSlug ?? "company"}, tier: ${f.tier})\n${f.answer}`,
+    )
+    .join("\n\n");
 }

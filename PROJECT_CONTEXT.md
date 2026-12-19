@@ -1,6 +1,6 @@
 # Project context
 
-_Last updated: 2026-12-18 (local functional build)._
+_Last updated: 2026-12-19 (admin panel + chatbot quality fixes)._
 
 ## Business objectives
 
@@ -26,11 +26,11 @@ call per message at most. Full detail: `docs/architecture/overview.md`; decision
 | Mock AI providers (chat + embeddings)                             | ✅ Done, **mock only**, clearly labelled                           |
 | Website config registry (dev seed), widget-config API, health API | ✅ Done, tested                                                    |
 | `widget.js` loader, embed page shell, demo host site              | ✅ Done, e2e tested in Chrome desktop + mobile emulation           |
-| Chat conversation engine                                          | ⏳ Not started (Phase 4). Input disabled in UI                     |
+| Chat conversation engine                                          | ✅ Working (Gemini/mock), FAQ + lead routing, spend limits         |
 | Supabase migrations (schema, RLS, roles, publication, audit)      | ✅ Written, tested on PGlite; **not yet applied to real Supabase** |
 | Knowledge-base folders, schemas, templates, validator             | ✅ Done, tested. Data = placeholders only                          |
 | Website extraction (Phase 2)                                      | ⏳ Next                                                            |
-| Admin dashboard, leads UI                                         | ⏳ Phases 5–7                                                      |
+| Admin panel (`/admin`), leads, in-chat call-back form             | ✅ Built 2026-12-19; tested on PGlite + mock; MFA pending          |
 | shadcn/ui init                                                    | ⏳ Pending (registry unreachable from the build sandbox)           |
 | Git repository                                                    | Local repo initialised; no remote (no GitHub account yet)          |
 

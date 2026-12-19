@@ -4,6 +4,7 @@ import { useChat } from "@ai-sdk/react";
 import { DefaultChatTransport, type UIMessage } from "ai";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
+import { LeadForm, type LeadFormHint } from "./lead-form";
 import { MessageContent } from "./message-content";
 
 import {
@@ -60,11 +61,25 @@ function textOf(message: UIMessage): string {
   return message.parts.map((p) => (p.type === "text" ? p.text : "")).join("");
 }
 
+/** The server attaches a `data-lead-form` part when the customer asks for a call back/visit. */
+function leadHintOf(message: UIMessage): LeadFormHint | null {
+  for (const part of message.parts) {
+    if (part.type === "data-lead-form") {
+      const d = (part as { data?: Partial<LeadFormHint> }).data ?? {};
+      return { projectSlug: d.projectSlug ?? null, projectName: d.projectName ?? null };
+    }
+  }
+  return null;
+}
+
 /** Chat window: session handling, streaming conversation and host communication. */
 export function ChatShell({ config, hostOrigin, isMock }: ChatShellProps) {
   const [hostPageUrl, setHostPageUrl] = useState<string | null>(null);
   const [input, setInput] = useState("");
   const [sessionError, setSessionError] = useState<string | null>(null);
+  const [leadHint, setLeadHint] = useState<LeadFormHint | null>(null);
+  const [leadFormKey, setLeadFormKey] = useState(0);
+  const handledLeadMessages = useRef(new Set<string>());
   const endRef = useRef<HTMLDivElement>(null);
 
   const startSession = useCallback(async () => {
@@ -97,7 +112,24 @@ export function ChatShell({ config, hostOrigin, isMock }: ChatShellProps) {
 
   useEffect(() => {
     endRef.current?.scrollIntoView({ block: "end" });
-  }, [messages, status]);
+  }, [messages, status, leadHint]);
+
+  // Open the call-back form when the assistant offers it (once per message).
+  useEffect(() => {
+    const lastMessage = messages.at(-1);
+    if (!lastMessage || lastMessage.role !== "assistant") return;
+    const hint = leadHintOf(lastMessage);
+    if (hint && !handledLeadMessages.current.has(lastMessage.id)) {
+      handledLeadMessages.current.add(lastMessage.id);
+      setLeadHint(hint);
+      setLeadFormKey((k) => k + 1);
+    }
+  }, [messages]);
+
+  const openLeadForm = useCallback(() => {
+    setLeadHint({ projectSlug: null, projectName: null });
+    setLeadFormKey((k) => k + 1);
+  }, []);
 
   const send = useCallback(
     async (text: string) => {
@@ -113,6 +145,7 @@ export function ChatShell({ config, hostOrigin, isMock }: ChatShellProps) {
 
   const restart = useCallback(async () => {
     setMessages([]);
+    setLeadHint(null);
     clearError();
     await startSession();
   }, [clearError, setMessages, startSession]);
@@ -236,6 +269,18 @@ export function ChatShell({ config, hostOrigin, isMock }: ChatShellProps) {
             <span className="h-2 w-2 animate-bounce rounded-full bg-gray-400 [animation-delay:240ms]" />
           </div>
         ) : null}
+        {leadHint ? (
+          <LeadForm
+            key={leadFormKey}
+            siteKey={config.siteKey}
+            hint={leadHint}
+            sessionToken={() => sessionStore.token}
+            hostPageUrl={hostPageUrl}
+            primaryColor={branding.primaryColor}
+            primaryTextColor={branding.primaryTextColor}
+            onClose={() => setLeadHint(null)}
+          />
+        ) : null}
         {sessionError || error ? (
           <div
             role="alert"
@@ -285,11 +330,21 @@ export function ChatShell({ config, hostOrigin, isMock }: ChatShellProps) {
         </form>
         <div className="mt-2 flex items-center justify-between text-[11px] text-gray-500">
           <span>AI assistant. Please confirm important details with our team.</span>
-          {messages.length > 0 ? (
-            <button type="button" onClick={() => void restart()} className="underline">
-              New chat
+          <span className="flex shrink-0 gap-3">
+            <button
+              type="button"
+              onClick={openLeadForm}
+              disabled={sessionError !== null}
+              className="font-semibold underline"
+            >
+              Request a call back
             </button>
-          ) : null}
+            {messages.length > 0 ? (
+              <button type="button" onClick={() => void restart()} className="underline">
+                New chat
+              </button>
+            ) : null}
+          </span>
         </div>
         {hostPageUrl === null ? null : <span hidden data-host-page-url={hostPageUrl} />}
       </footer>

@@ -28,6 +28,12 @@ export interface ProjectFacts {
   city: string | null;
   rera: { number: string | null; status: string };
   verification: string;
+  locality: string | null;
+  district: string | null;
+  totalArea: { value: number; unit: string } | null;
+  totalUnits: number | null;
+  constructionStatus: string | null;
+  possession: string | null;
   parentSlug: string | null;
   units: {
     label: string;
@@ -110,8 +116,12 @@ export async function resolveProjects(
        or extensions.word_similarity(a.alias_normalized, ${q}) >= 0.6
     order by exact desc, length(a.alias_normalized) desc, score desc`;
   const best = new Map<string, ResolvedProject>();
+  const anyExact = rows.some((r) => r.exact);
   for (const r of rows) {
     if (best.has(r.id)) continue;
+    // Once a project is named exactly, only a very close fuzzy match may add another one
+    // ("Suncity Anantam" must not also pull in "Suncity Extension").
+    if (anyExact && !r.exact && Number(r.score) < 0.8) continue;
     // A longer exact alias ("suncity extension") wins over a shorter one it contains ("suncity").
     const shadowed = [...best.values()].some(
       (b) => b.score >= 1 && b.matchedAlias.includes(r.alias_normalized) && r.exact,
@@ -162,13 +172,22 @@ export async function getProjectFacts(
       rera_status: string;
       verification: string;
       parent_slug: string | null;
+      locality: string | null;
+      district: string | null;
+      total_area: string | null;
+      total_area_unit: string | null;
+      total_units: number | null;
+      construction_status: string | null;
+      possession: string | null;
     }[]
   >`
     with active as (${ACTIVE_VERSIONS(tx)})
     select a.id as version_id, p.id, p.slug, a.tier, pp.official_name as name, pp.category::text as category,
            pp.property_types, pp.status::text as status, pp.summary_md as summary, pp.address, pp.city,
            pp.rera_registration_number as rera_number, pp.rera_verification_status::text as rera_status,
-           pp.verification_status::text as verification, parent.slug as parent_slug
+           pp.verification_status::text as verification, parent.slug as parent_slug,
+           pp.location_text as locality, pp.district, pp.total_area::text as total_area, pp.total_area_unit,
+           pp.total_units, pp.construction_status_text as construction_status, pp.possession_info as possession
     from active a
     join public.project_profiles pp on pp.knowledge_version_id = a.id
     join public.projects p on p.id = pp.project_id
@@ -259,6 +278,15 @@ export async function getProjectFacts(
       rera: { number: pr.rera_number, status: pr.rera_status },
       verification: pr.verification,
       parentSlug: pr.parent_slug,
+      locality: pr.locality,
+      district: pr.district,
+      totalArea:
+        pr.total_area !== null && pr.total_area_unit
+          ? { value: Number(pr.total_area), unit: pr.total_area_unit }
+          : null,
+      totalUnits: pr.total_units,
+      constructionStatus: pr.construction_status,
+      possession: pr.possession,
       units: units.map((u) => ({
         label: u.label,
         category: u.category,
@@ -385,9 +413,9 @@ export async function hybridSearch(
       where not ${restrict} or c.project_id is null or c.project_id = any(${args.projectIds as string[]})
     ),
     vec as (
-      select id, row_number() over (order by embedding <=> ${toPgVector(args.vector)}::text::extensions.vector) as r
+      select id, row_number() over (order by embedding operator(extensions.<=>) ${toPgVector(args.vector)}::text::extensions.vector) as r
       from cand where embedding is not null and embedding_model = ${args.embeddingModel}
-      order by embedding <=> ${toPgVector(args.vector)}::text::extensions.vector limit 20
+      order by embedding operator(extensions.<=>) ${toPgVector(args.vector)}::text::extensions.vector limit 20
     ),
     kw as (
       select id, row_number() over (order by ts_rank(fts, q) desc) as r
@@ -410,5 +438,62 @@ export async function hybridSearch(
     projectSlug: r.slug,
     tier: r.tier,
     score: Number(r.score),
+  }));
+}
+
+export interface MatchedFaq {
+  question: string;
+  answer: string;
+  projectSlug: string | null;
+  tier: "preliminary" | "approved";
+  /** Best of whole-question and contained-phrase similarity (for ranking). */
+  score: number;
+  /** Whole-question similarity (for answering directly from the FAQ). */
+  similarity: number;
+}
+
+/**
+ * Admin-written FAQs that resemble the question (trigram similarity). Restricted to the given
+ * projects plus company-wide FAQs when projects are known.
+ */
+export async function searchFaqs(
+  tx: TransactionSql,
+  question: string,
+  projectIds: readonly string[],
+  limit = 3,
+): Promise<MatchedFaq[]> {
+  const q = normalizeText(question);
+  if (!q) return [];
+  const restrict = projectIds.length > 0;
+  const rows = await tx<
+    {
+      question: string;
+      answer: string;
+      slug: string | null;
+      tier: "preliminary" | "approved";
+      score: number;
+      similarity: number;
+    }[]
+  >`
+    with active as (${ACTIVE_VERSIONS(tx)})
+    select f.question, f.answer_md as answer, p.slug, a.tier,
+           greatest(extensions.similarity(f.question_normalized, ${q}),
+                    extensions.word_similarity(${q}, f.question_normalized))::float8 as score,
+           extensions.similarity(f.question_normalized, ${q})::float8 as similarity
+    from public.faqs f
+    join active a on a.id = f.knowledge_version_id
+    left join public.projects p on p.id = f.project_id
+    where (not ${restrict} or f.project_id is null or f.project_id = any(${projectIds as string[]}))
+      and greatest(extensions.similarity(f.question_normalized, ${q}),
+                   extensions.word_similarity(${q}, f.question_normalized)) >= 0.45
+    order by score desc
+    limit ${limit}`;
+  return rows.map((r) => ({
+    question: r.question,
+    answer: r.answer,
+    projectSlug: r.slug,
+    tier: r.tier,
+    score: Number(r.score),
+    similarity: Number(r.similarity),
   }));
 }

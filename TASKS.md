@@ -1,6 +1,6 @@
 # Tasks
 
-_Updated 2026-12-18._
+_Updated 2026-12-19._
 
 ## Completed (Phase 1)
 
@@ -48,12 +48,40 @@ _Updated 2026-12-18._
 - [x] Working chat UI in the widget (streaming, suggested questions, restart, safe Markdown)
 - [x] Tests: 81 Vitest passing (incl. importer, retrieval, routing, sessions on PGlite); smoke-tested the running app in mock mode
 
+## Completed (2026-12-19): admin panel + chatbot quality
+
+- [x] Admin panel `/admin` (sign-in, roles, dashboard, knowledge draft/publish/restore, new
+      projects, aliases, unanswered questions, conversations, leads + visits + notes, usage/cost + model prices, team). ADR 0010, `docs/operations/admin-panel.md`, `pnpm admin:grant`
+- [x] Lead + site-visit request form in chat (`/api/chat/lead`)
+- [x] Router fixes (office space / brochure / call-back / thanks), FAQ use + direct FAQ answers
+- [x] History from DB (client history not trusted), follow-up retrieval, alias resolution fix
+- [x] Possession/construction/area/units passed to the model
+- [x] Gemini thinking control, cost estimates, cached/reasoning tokens, embedding usage,
+      spend limits, unanswered-question logging
+- [x] Migration `20261219000800`; tests: 123 Vitest passing (incl. admin workflow under RLS);
+      smoke-tested in mock mode (all admin pages, chat, lead form, no-cookie redirect)
+
+## Testing status (actual results, 2026-12-19, Linux mirror via `pnpm check:linux`)
+
+| Check                                        | Result                                                                          |
+| -------------------------------------------- | ------------------------------------------------------------------------------- |
+| `pnpm check` (typecheck, lint, format, test) | pass, 123 tests (9 files)                                                       |
+| Mock-mode smoke test (next dev + PGlite)     | all 10 admin pages 200; chat, lead, redirect without session OK                 |
+| Real Supabase / real Gemini                  | NOT run from the build VM (its network allow-list blocks both) — run on Windows |
+| Browser UI (Playwright)                      | not run this session                                                            |
+
 ## Next
 
+- [ ] **Owner:** `pnpm db:migrate:hosted`, create your Supabase Auth user, `pnpm admin:grant`
+      (see `docs/operations/admin-panel.md`), enter model prices in Usage & cost
+- [ ] **Owner:** set `AI_DAILY_SPEND_LIMIT_USD` / `AI_MONTHLY_SPEND_LIMIT_USD` in `.env.local`
+- [ ] Approve lead consent wording (`src/features/leads/consent.ts`, version `lead-consent-v1-draft`)
+- [ ] Lead notification to sales (email/WhatsApp) — needs a provider decision
+- [ ] Admin MFA; dedicated low-privilege admin DB login role (ADR 0010 follow-ups)
+- [ ] Websites/widget settings editable in admin (registry still reads `src/config/websites.dev.ts`)
+
 - [ ] Client: install Docker, run `pnpm setup:local`, try the demo with real Gemini (not testable from the build sandbox: Google API blocked there)
-- [ ] Admin dashboard (Supabase Auth login, knowledge review/publish, conversations, leads)
 - [ ] Approved DOCX importer
-- [ ] Lead + site-visit request forms in chat
 - [ ] Moderation layer (multilingual, obfuscation), output validation
 - [ ] Evaluation set (first 50 questions) and real-model evaluation
 - [ ] Rotate the Gemini test key that was shared in chat before any shared/hosted use

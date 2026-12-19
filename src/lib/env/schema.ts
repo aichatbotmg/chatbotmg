@@ -38,6 +38,9 @@ const optionalString = z
   .transform((v) => (v === "" ? undefined : v))
   .optional();
 
+export const THINKING_LEVELS = ["off", "minimal", "low", "medium", "high"] as const;
+export type ThinkingLevel = (typeof THINKING_LEVELS)[number];
+
 const optionalUrl = optionalString.pipe(z.url().optional());
 
 const intWithDefault = (def: number, min: number, max: number) =>
@@ -73,6 +76,9 @@ const rawSchema = z.object({
   AI_PRIMARY_PROVIDER: optionalString.pipe(z.enum(AI_PROVIDERS).optional()),
   AI_PRIMARY_MODEL: optionalString,
   AI_COMPLEX_MODEL: optionalString,
+  // Reasoning effort for Gemini 2.5+/3 models. "minimal"/"off" keeps answers fast and cheap.
+  AI_THINKING_LEVEL: optionalString.pipe(z.enum(THINKING_LEVELS).optional()),
+  AI_COMPLEX_THINKING_LEVEL: optionalString.pipe(z.enum(THINKING_LEVELS).optional()),
   AI_FALLBACK_PROVIDER: optionalString.pipe(z.enum(AI_PROVIDERS).optional()),
   AI_FALLBACK_MODEL: optionalString,
   OPENAI_API_KEY: optionalString,
@@ -118,7 +124,11 @@ export interface ServerEnv {
     publishableKey: string | undefined;
     secretKey: string | undefined;
     chatbotRuntimeDatabaseUrl: string | undefined;
-    /** Owner connection for local CLI scripts (importer). Never used by request handlers. */
+    /**
+     * Owner connection: CLI scripts (importer, migrations) and the admin panel server, which
+     * always switches to the signed-in user's `authenticated` role first (ADR 0010).
+     * Never used by the public chat API.
+     */
     adminDatabaseUrl: string | undefined;
   };
   sessionSigningSecret: string | undefined;
@@ -131,6 +141,8 @@ export interface ServerEnv {
     apiKeys: Partial<Record<AiProviderId, string>>;
     embedding: { provider: AiProviderId | undefined; model: string; dimensions: number };
     maxOutputTokens: number;
+    /** Reasoning effort per purpose (provider-neutral; mapped per model in lib/ai/factory.ts). */
+    thinking: { chat: ThinkingLevel; complex: ThinkingLevel };
     maxContextTokens: number;
     requestTimeoutMs: number;
     dailySpendLimitUsd: number | undefined;
@@ -317,6 +329,10 @@ export function parseServerEnv(input: Record<string, string | undefined>): Serve
         dimensions: raw.EMBEDDING_DIMENSIONS,
       },
       maxOutputTokens: raw.AI_MAX_OUTPUT_TOKENS,
+      thinking: {
+        chat: raw.AI_THINKING_LEVEL ?? "minimal",
+        complex: raw.AI_COMPLEX_THINKING_LEVEL ?? "low",
+      },
       maxContextTokens: raw.AI_MAX_CONTEXT_TOKENS,
       requestTimeoutMs: raw.AI_REQUEST_TIMEOUT_MS,
       dailySpendLimitUsd: raw.AI_DAILY_SPEND_LIMIT_USD,

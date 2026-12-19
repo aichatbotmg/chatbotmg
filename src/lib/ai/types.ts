@@ -5,13 +5,22 @@
  */
 import type { EmbeddingModel, LanguageModel } from "ai";
 
+/** Provider options passed with every call of a model (e.g. Gemini thinking settings). */
+export type CallProviderOptions = Record<string, Record<string, unknown>>;
+
+export interface ChatModelRef {
+  model: LanguageModel;
+  id: string;
+  providerOptions?: CallProviderOptions;
+}
+
 export interface AiModels {
   provider: string;
   isMock: boolean;
-  chat: { model: LanguageModel; id: string };
+  chat: ChatModelRef;
   /** Stronger model for complex (Level 3) requests; may be the same as `chat`. */
-  complex: { model: LanguageModel; id: string };
-  fallback: { model: LanguageModel; id: string } | undefined;
+  complex: ChatModelRef;
+  fallback: ChatModelRef | undefined;
   embedding: {
     model: EmbeddingModel;
     id: string;

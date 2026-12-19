@@ -4,10 +4,42 @@
  */
 import { createGoogleGenerativeAI } from "@ai-sdk/google";
 
-import type { AiProviderId, ServerEnv } from "@/lib/env/schema";
+import type { AiProviderId, ServerEnv, ThinkingLevel } from "@/lib/env/schema";
 
 import { createMockChatModel, createMockEmbeddingModel } from "./mock";
-import type { AiModels } from "./types";
+import type { AiModels, CallProviderOptions } from "./types";
+
+/**
+ * Gemini reasoning ("thinking") settings for a model. Thinking tokens are billed as output and
+ * delay the first word, so chat uses the lowest level the model supports.
+ * - Gemini 2.5: a token budget (0 turns it off where allowed; Pro needs at least 128).
+ * - Gemini 3+: a thinking level; only Flash-Lite and 3.5 Flash support "minimal".
+ * - Older models: no thinking settings.
+ */
+export function googleThinkingOptions(
+  modelId: string,
+  level: ThinkingLevel,
+): CallProviderOptions | undefined {
+  const id = modelId.toLowerCase();
+  if (/^gemini-(1|2\.0)/.test(id)) return undefined;
+  if (id.startsWith("gemini-2.5")) {
+    const isPro = id.includes("pro");
+    const budgets: Record<ThinkingLevel, number> = {
+      off: isPro ? 128 : 0,
+      minimal: isPro ? 128 : 0,
+      low: 512,
+      medium: 2048,
+      high: 8192,
+    };
+    return {
+      google: { thinkingConfig: { thinkingBudget: budgets[level], includeThoughts: false } },
+    };
+  }
+  const supportsMinimal = /lite|gemini-3\.5-flash$|nano/.test(id);
+  const wanted = level === "off" ? "minimal" : level;
+  const thinkingLevel = wanted === "minimal" && !supportsMinimal ? "low" : wanted;
+  return { google: { thinkingConfig: { thinkingLevel, includeThoughts: false } } };
+}
 
 export class AiConfigurationError extends Error {
   constructor(message: string) {
@@ -30,6 +62,14 @@ function languageModel(env: ServerEnv, provider: AiProviderId, modelId: string) 
       // OpenAI and Anthropic adapters are added when those keys are used (same interface).
       throw new AiConfigurationError(`AI provider '${provider}' is not wired up yet.`);
   }
+}
+
+function thinkingFor(
+  provider: AiProviderId,
+  modelId: string,
+  level: ThinkingLevel,
+): CallProviderOptions | undefined {
+  return provider === "google" ? googleThinkingOptions(modelId, level) : undefined;
 }
 
 export function createAiModels(env: ServerEnv): AiModels {
@@ -68,13 +108,26 @@ export function createAiModels(env: ServerEnv): AiModels {
   return {
     provider: primary,
     isMock: false,
-    chat: { model: languageModel(env, primary, primaryModel), id: primaryModel },
-    complex: { model: languageModel(env, primary, complexId), id: complexId },
+    chat: {
+      model: languageModel(env, primary, primaryModel),
+      id: primaryModel,
+      providerOptions: thinkingFor(primary, primaryModel, env.ai.thinking.chat),
+    },
+    complex: {
+      model: languageModel(env, primary, complexId),
+      id: complexId,
+      providerOptions: thinkingFor(primary, complexId, env.ai.thinking.complex),
+    },
     fallback:
       env.ai.fallbackProvider && env.ai.fallbackModel
         ? {
             model: languageModel(env, env.ai.fallbackProvider, env.ai.fallbackModel),
             id: env.ai.fallbackModel,
+            providerOptions: thinkingFor(
+              env.ai.fallbackProvider,
+              env.ai.fallbackModel,
+              env.ai.thinking.chat,
+            ),
           }
         : undefined,
     embedding: {

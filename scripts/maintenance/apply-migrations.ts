@@ -60,7 +60,9 @@ async function main() {
         insert into public._schema_migrations (filename) values (${file})
       `;
     }
-    console.info(`Done: ${files.length - applied.size} applied, ${applied.size} already up to date.`);
+    console.info(
+      `Done: ${files.length - applied.size} applied, ${applied.size} already up to date.`,
+    );
   } finally {
     await sql.end();
   }

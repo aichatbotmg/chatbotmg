@@ -1,5 +1,43 @@
 # Changelog
 
+## [0.4.0] - 2026-12-19 (admin panel + chatbot quality fixes)
+
+### Added
+
+- **Admin panel** at `/admin`: Supabase Auth sign-in, role-based navigation, dashboard,
+  knowledge editor (draft → edit → publish, restore, new projects, aliases, hide project),
+  unanswered questions, conversations, leads + site visits + notes, usage & cost with model
+  prices, team roles. All queries run as the signed-in admin under RLS (ADR 0010).
+- `pnpm admin:grant` to give a Supabase Auth user an admin role.
+- In-chat **Request a call back** form (name, mobile, optional site visit date/time, consent);
+  `/api/chat/lead`; leads saved idempotently; site visits are requests only.
+- Admin FAQs are now used by the chatbot; near-identical questions are answered directly from
+  the FAQ (Level 1, no AI call).
+- Cost estimates per call (`ai_pricing_versions`), cached/reasoning token logging, embedding
+  usage logging, daily/monthly AI spend limits enforced (polite fallback + call-back form).
+- Unanswered-question logging (`no_knowledge`, `low_confidence`, `out_of_scope`).
+- Gemini thinking control (`AI_THINKING_LEVEL`, `AI_COMPLEX_THINKING_LEVEL`; defaults minimal /
+  low) mapped per model, for fast first words and no hidden token cost.
+- `scripts/maintenance/linux-mirror.sh` (`pnpm check:linux`) to run checks from a Linux shell
+  against the Windows checkout.
+
+### Fixed
+
+- "office space", "mail me the brochure", "whatsapp brochure" were answered with the company
+  phone card; "call me back" / "site visit" now open the lead form instead.
+- Conversation context is loaded from the database; the client's message history is no longer
+  trusted (a forged assistant turn could steer the model) and long earlier answers are trimmed.
+- Short follow-ups ("amenities?") are searched together with the project being discussed.
+- "Suncity Anantam" also matched "Suncity Extension" (fuzzy match next to an exact one).
+- Possession, construction status, locality, total area and unit count were never given to the
+  model; possession questions without approved wording now explicitly go to sales.
+- "Thanks/ok" messages no longer cost an AI call.
+
+### Database migrations
+
+- `20261219000800` `ai_spend_since()`, `admin_dashboard_counts()`, `admin_backfill_usage_costs()`,
+  `authenticated` usage on `extensions`, admin list indexes.
+
 ## [0.3.0] - 2026-12-18 (local functional build: database, ingestion, RAG, Gemini chat)
 
 ### Added
