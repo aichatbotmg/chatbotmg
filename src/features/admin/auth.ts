@@ -1,6 +1,7 @@
 import "server-only";
 
 import { randomBytes } from "node:crypto";
+import { cache } from "react";
 
 import { io } from "next/cache";
 import { cookies } from "next/headers";
@@ -72,15 +73,15 @@ export async function loadAdminProfile(
   return row?.is_active ? { name: row.display_name, role: row.role } : null;
 }
 
-/** The signed-in, active admin for this request, or null. */
-export async function getAdmin(): Promise<AdminUser | null> {
+/** The signed-in, active admin for this request, or null (memoised per request). */
+export const getAdmin = cache(async (): Promise<AdminUser | null> => {
   const token = (await cookies()).get(ADMIN_COOKIE)?.value;
   await io(); // expiry check reads the clock: keep it out of the prerendered shell
   const payload = verifyAdminToken(token, sessionSecret());
   if (!payload) return null;
   const profile = await withAdminUser(payload.uid, (tx) => loadAdminProfile(tx, payload.uid));
   return profile ? { id: payload.uid, email: payload.email, ...profile } : null;
-}
+});
 
 /** Use at the top of every admin page and server action. */
 export async function requireAdmin(area?: AdminArea): Promise<AdminUser> {
