@@ -21,8 +21,10 @@ const SUPABASE_SHIM = `
     $$ select nullif(current_setting('request.jwt.claim.sub', true), '')::uuid $$;
   grant usage on schema auth to public;
   grant execute on function auth.uid() to public;
-  alter default privileges in schema public grant all on tables to anon, authenticated, service_role;
-  alter default privileges in schema public grant all on sequences to anon, authenticated, service_role;
+  -- Like current Supabase projects: new tables are NOT granted to anon/authenticated by default,
+  -- so migrations must grant what they need explicitly.
+  alter default privileges in schema public grant all on tables to service_role;
+  alter default privileges in schema public grant all on sequences to service_role;
   alter default privileges in schema public grant execute on functions to anon, authenticated, service_role;
   grant usage on schema public to anon, authenticated, service_role;
 `;
