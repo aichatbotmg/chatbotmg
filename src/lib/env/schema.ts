@@ -101,6 +101,9 @@ const rawSchema = z.object({
   // Optional services
   UPSTASH_REDIS_REST_URL: optionalUrl,
   UPSTASH_REDIS_REST_TOKEN: optionalString,
+  // Names set by the Upstash integration in the Vercel Marketplace (used if the above are unset).
+  KV_REST_API_URL: optionalUrl,
+  KV_REST_API_TOKEN: optionalString,
   SENTRY_DSN: optionalUrl,
   LANGFUSE_PUBLIC_KEY: optionalString,
   LANGFUSE_SECRET_KEY: optionalString,
@@ -282,8 +285,10 @@ export function parseServerEnv(input: Record<string, string | undefined>): Serve
   // --- Public-launch requirements ----------------------------------------------
   if (appEnv === "production") {
     const why = "when APP_ENV=production (public launch requirement)";
-    requireVar("UPSTASH_REDIS_REST_URL", why);
-    requireVar("UPSTASH_REDIS_REST_TOKEN", why);
+    if (!(raw.UPSTASH_REDIS_REST_URL ?? raw.KV_REST_API_URL))
+      problems.push(`UPSTASH_REDIS_REST_URL (or KV_REST_API_URL) is required ${why}.`);
+    if (!(raw.UPSTASH_REDIS_REST_TOKEN ?? raw.KV_REST_API_TOKEN))
+      problems.push(`UPSTASH_REDIS_REST_TOKEN (or KV_REST_API_TOKEN) is required ${why}.`);
     requireVar("AI_DAILY_SPEND_LIMIT_USD", why);
     requireVar("AI_MONTHLY_SPEND_LIMIT_USD", why);
   }
@@ -344,8 +349,12 @@ export function parseServerEnv(input: Record<string, string | undefined>): Serve
     },
     services: {
       upstash:
-        raw.UPSTASH_REDIS_REST_URL && raw.UPSTASH_REDIS_REST_TOKEN
-          ? { url: raw.UPSTASH_REDIS_REST_URL, token: raw.UPSTASH_REDIS_REST_TOKEN }
+        (raw.UPSTASH_REDIS_REST_URL ?? raw.KV_REST_API_URL) &&
+        (raw.UPSTASH_REDIS_REST_TOKEN ?? raw.KV_REST_API_TOKEN)
+          ? {
+              url: (raw.UPSTASH_REDIS_REST_URL ?? raw.KV_REST_API_URL)!,
+              token: (raw.UPSTASH_REDIS_REST_TOKEN ?? raw.KV_REST_API_TOKEN)!,
+            }
           : undefined,
       sentryDsn: raw.SENTRY_DSN,
       langfuse:

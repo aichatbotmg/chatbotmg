@@ -29,7 +29,8 @@ import { siteKeySchema } from "@/features/websites/schema";
 import { getAiModels } from "@/lib/ai/server";
 import { isDatabaseConfigured, withRuntime } from "@/lib/db/runtime";
 import { getServerEnv } from "@/lib/env/server";
-import { checkRateLimit, clientIp } from "@/lib/security/rate-limit";
+import { clientIp } from "@/lib/security/rate-limit";
+import { rateLimit } from "@/lib/security/shared-rate-limit";
 
 // Only the newest message is read from the request; the conversation context comes from the
 // database, so a client cannot inject fake earlier turns.
@@ -95,8 +96,10 @@ export async function POST(request: Request) {
   if (!isDatabaseConfigured()) return error(503, "database_not_configured");
 
   const token = request.headers.get("x-chat-session") ?? "";
-  const ipLimit = checkRateLimit(`chat-ip:${clientIp(request)}`, 30, 60_000);
-  const tokenLimit = checkRateLimit(`chat-session:${token}`, 12, 60_000);
+  const [ipLimit, tokenLimit] = await Promise.all([
+    rateLimit(`chat-ip:${clientIp(request)}`, 30, 60_000),
+    rateLimit(`chat-session:${token}`, 12, 60_000),
+  ]);
   if (!ipLimit.ok || !tokenLimit.ok) {
     return error(429, "rate_limited", {
       "Retry-After": String(Math.max(ipLimit.retryAfterSec, tokenLimit.retryAfterSec)),

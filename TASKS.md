@@ -74,6 +74,8 @@ _Updated 2026-12-19._
 
 - [ ] **Owner:** `pnpm db:migrate:hosted`, create your Supabase Auth user, `pnpm admin:grant`
       (see `docs/operations/admin-panel.md`), enter model prices in Usage & cost
+- [ ] **Owner:** Vercel deploy: `pnpm vercel:env`, paste `.env.vercel`, add Upstash, region bom1
+      (`docs/deployment/vercel.md`); publish approved knowledge first (production hides preliminary)
 - [ ] **Owner:** set `AI_DAILY_SPEND_LIMIT_USD` / `AI_MONTHLY_SPEND_LIMIT_USD` in `.env.local`
 - [ ] Approve lead consent wording (`src/features/leads/consent.ts`, version `lead-consent-v1-draft`)
 - [ ] Lead notification to sales (email/WhatsApp) — needs a provider decision

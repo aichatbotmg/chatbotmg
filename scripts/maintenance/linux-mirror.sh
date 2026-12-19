@@ -13,6 +13,7 @@ mkdir -p "$MIRROR"
 rsync -a --delete \
   --exclude node_modules --exclude .next --exclude tsconfig.tsbuildinfo \
   --exclude test-results --exclude playwright-report \
+  --exclude ".env.local" --exclude ".env.vercel" --exclude ".env.*.local" \
   "$SRC/" "$MIRROR/"
 cd "$MIRROR"
 if [ ! -d node_modules ] || [ pnpm-lock.yaml -nt node_modules/.modules.yaml ]; then

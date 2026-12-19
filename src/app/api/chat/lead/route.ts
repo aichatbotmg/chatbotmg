@@ -8,7 +8,8 @@ import {
 import { findWebsiteConfig } from "@/features/websites/registry";
 import { isDatabaseConfigured, withRuntime } from "@/lib/db/runtime";
 import { getServerEnv } from "@/lib/env/server";
-import { checkRateLimit, clientIp } from "@/lib/security/rate-limit";
+import { clientIp } from "@/lib/security/rate-limit";
+import { rateLimit } from "@/lib/security/shared-rate-limit";
 
 const error = (status: number, code: string) =>
   Response.json({ error: code }, { status, headers: { "Cache-Control": "no-store" } });
@@ -26,7 +27,7 @@ export async function POST(request: Request) {
   if (!site) return error(404, "unknown_site");
   if (!isDatabaseConfigured()) return error(503, "database_not_configured");
 
-  const limit = checkRateLimit(`lead-ip:${clientIp(request)}`, 5, 10 * 60_000);
+  const limit = await rateLimit(`lead-ip:${clientIp(request)}`, 5, 10 * 60_000);
   if (!limit.ok) return error(429, "rate_limited");
 
   const mobile = normalizeIndianMobile(body.mobile);

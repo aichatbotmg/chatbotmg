@@ -9,6 +9,9 @@
   unanswered questions, conversations, leads + site visits + notes, usage & cost with model
   prices, team roles. All queries run as the signed-in admin under RLS (ADR 0010).
 - `pnpm admin:grant` to give a Supabase Auth user an admin role.
+- Vercel deployment: `pnpm vercel:env` writes the production env file (pooler URLs, new session
+  secret, validated); shared rate limits via Upstash (`KV_REST_API_*` accepted);
+  `docs/deployment/vercel.md`. `pnpm admin:check` login diagnostic.
 - In-chat **Request a call back** form (name, mobile, optional site visit date/time, consent);
   `/api/chat/lead`; leads saved idempotently; site visits are requests only.
 - Admin FAQs are now used by the chatbot; near-identical questions are answered directly from

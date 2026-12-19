@@ -5,7 +5,8 @@ import { findWebsiteConfig } from "@/features/websites/registry";
 import { siteKeySchema } from "@/features/websites/schema";
 import { isDatabaseConfigured, withRuntime } from "@/lib/db/runtime";
 import { getServerEnv } from "@/lib/env/server";
-import { checkRateLimit, clientIp } from "@/lib/security/rate-limit";
+import { clientIp } from "@/lib/security/rate-limit";
+import { rateLimit } from "@/lib/security/shared-rate-limit";
 
 const bodySchema = z.object({ site: siteKeySchema }).strict();
 
@@ -21,7 +22,7 @@ export async function POST(request: Request) {
     return Response.json({ error: "database_not_configured" }, { status: 503 });
   }
   const ip = clientIp(request);
-  const limit = checkRateLimit(`session:${ip}`, 10, 60_000);
+  const limit = await rateLimit(`session:${ip}`, 10, 60_000);
   if (!limit.ok) {
     return Response.json(
       { error: "rate_limited" },

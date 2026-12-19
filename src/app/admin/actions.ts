@@ -43,7 +43,7 @@ import { findTable, parseRow } from "@/features/admin/knowledge-tables";
 import type { TransactionSql } from "@/lib/db/connect";
 import { withAdminUser } from "@/lib/db/admin";
 import { getAiModels } from "@/lib/ai/server";
-import { checkRateLimit } from "@/lib/security/rate-limit";
+import { rateLimit } from "@/lib/security/shared-rate-limit";
 
 // ---- helpers ---------------------------------------------------------------------------------
 
@@ -111,7 +111,7 @@ export async function loginAction(form: FormData) {
   const fail = (code: string) => redirect(`/admin/login?error=${code}`);
 
   if (!email || !password) fail("missing");
-  if (!checkRateLimit(`admin-login:${ip}`, 8, 15 * 60_000).ok) fail("rate_limited");
+  if (!(await rateLimit(`admin-login:${ip}`, 8, 15 * 60_000)).ok) fail("rate_limited");
 
   let user: { id: string; email: string } | null = null;
   try {
